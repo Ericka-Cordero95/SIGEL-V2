@@ -24,4 +24,9 @@ class Categoria extends Model
         'dias_max_prestamo' => 'integer',
         'eliminado_en' => 'datetime',
     ];
+
+    public function equipos()
+    {
+        return $this->hasMany(Equipo::class, 'categoria_id');
+    }
 }
