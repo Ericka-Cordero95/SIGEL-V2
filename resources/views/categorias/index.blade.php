@@ -8,6 +8,15 @@
 
 <body>
     <h1>Listado de categorías</h1>
+    @if (session('success'))
+    <p style="color: green;">{{ session('success') }}</p>
+    @endif
+
+    <p>
+        <a href="{{ route('categorias.create') }}">
+            Registrar nueva categoría
+        </a>
+    </p>
 
     <table border="1" cellpadding="8">
         <thead>
