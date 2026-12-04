@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Categorías - SIGEL</title>
+</head>
+
+<body>
+    <h1>Listado de categorías</h1>
+
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Días máximos</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($categorias as $categoria)
+            <tr>
+                <td>{{ $categoria->id }}</td>
+                <td>{{ $categoria->nombre }}</td>
+                <td>{{ $categoria->dias_max_prestamo }}</td>
+            </tr>
+            @empty
+            <tr>
+                <td colspan="3">No hay categorías registradas.</td>
+            </tr>
+            @endforelse
+        </tbody>
+    </table>
+</body>
+
+</html>
