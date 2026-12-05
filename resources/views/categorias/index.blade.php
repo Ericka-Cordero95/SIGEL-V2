@@ -4,12 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <title>Categorías - SIGEL</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 </head>
 
 <body>
     <h1>Listado de categorías</h1>
     @if (session('success'))
     <p style="color: green;">{{ session('success') }}</p>
+    @endif
+    @if (session('error'))
+    <p style="color: red;">{{ session('error') }}</p>
     @endif
 
     <p>
@@ -34,9 +38,20 @@
                 <td>{{ $categoria->nombre }}</td>
                 <td>{{ $categoria->dias_max_prestamo }}</td>
                 <td>
-                    <a href="{{ route('categorias.edit', $categoria->id) }}">
+                    <a href="{{ route('categorias.edit', $categoria->id) }}"
+                        class="btn btn-outline-secondary btn-sm">
                         Editar
                     </a>
+                    <form action="{{ route('categorias.destroy', $categoria->id) }}"
+                        method="POST">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit"
+                            class="btn btn-outline-secondary btn-sm"
+                            onclick="return confirm('¿Seguro que desea eliminar esta categoría?')">
+                            Eliminar
+                        </button>
+                    </form>
                 </td>
             </tr>
             @empty

@@ -21,3 +21,6 @@ Route::get('/categorias/{categoria}/editar', [CategoriaController::class, 'edit'
 
 Route::put('/categorias/{categoria}', [CategoriaController::class, 'update'])
     ->name('categorias.update');
+
+Route::delete('/categorias/{categoria}', [CategoriaController::class, 'destroy'])
+    ->name('categorias.destroy');

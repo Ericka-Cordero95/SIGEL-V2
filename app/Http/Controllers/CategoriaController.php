@@ -55,4 +55,17 @@ class CategoriaController extends Controller
         return redirect()->route('categorias.index')
             ->with('success', 'Categoría actualizada correctamente.');
     }
+
+    public function destroy(Categoria $categoria)
+    {
+        if ($categoria->equipos()->exists()) {
+            return redirect()->route('categorias.index')
+                ->with('error', 'No se puede eliminar una categoría con equipos registrados.');
+        }
+
+        $categoria->delete();
+
+        return redirect()->route('categorias.index')
+            ->with('success', 'Categoría eliminada correctamente.');
+    }
 }
