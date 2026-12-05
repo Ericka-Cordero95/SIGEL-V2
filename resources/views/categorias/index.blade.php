@@ -9,6 +9,16 @@
 
 <body>
     <h1>Listado de categorías</h1>
+    @auth
+    <p>Sesión iniciada como: {{ auth()->user()->name }}</p>
+
+    <form action="{{ route('logout') }}" method="POST">
+        @csrf
+        <button type="submit" class="btn btn-outline-secondary btn-sm">
+            Cerrar sesión
+        </button>
+    </form>
+    @endauth
     @if (session('success'))
     <p style="color: green;">{{ session('success') }}</p>
     @endif

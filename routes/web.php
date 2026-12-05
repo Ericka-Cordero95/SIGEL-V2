@@ -24,3 +24,5 @@ Route::put('/categorias/{categoria}', [CategoriaController::class, 'update'])
 
 Route::delete('/categorias/{categoria}', [CategoriaController::class, 'destroy'])
     ->name('categorias.destroy');
+
+require __DIR__ . '/auth.php';
