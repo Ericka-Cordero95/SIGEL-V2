@@ -24,6 +24,7 @@
                 <th>ID</th>
                 <th>Nombre</th>
                 <th>Días máximos</th>
+                <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -32,10 +33,15 @@
                 <td>{{ $categoria->id }}</td>
                 <td>{{ $categoria->nombre }}</td>
                 <td>{{ $categoria->dias_max_prestamo }}</td>
+                <td>
+                    <a href="{{ route('categorias.edit', $categoria->id) }}">
+                        Editar
+                    </a>
+                </td>
             </tr>
             @empty
             <tr>
-                <td colspan="3">No hay categorías registradas.</td>
+                <td colspan="4">No hay categorías registradas.</td>
             </tr>
             @endforelse
         </tbody>

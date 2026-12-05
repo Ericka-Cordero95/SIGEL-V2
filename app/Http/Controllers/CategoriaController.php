@@ -34,4 +34,25 @@ class CategoriaController extends Controller
         return redirect()->route('categorias.index')
             ->with('success', 'Categoría registrada correctamente.');
     }
+
+    public function edit(Categoria $categoria)
+    {
+        return view('categorias.edit', compact('categoria'));
+    }
+
+    public function update(Request $request, Categoria $categoria)
+    {
+        $datos = $request->validate([
+            'nombre' => 'required|string|max:100|unique:categorias,nombre,' . $categoria->id,
+            'dias_max_prestamo' => 'required|integer|min:1',
+        ], [
+            'nombre.unique' => 'Ya existe una categoría con ese nombre.',
+            'dias_max_prestamo.min' => 'Los días máximos deben ser al menos 1.',
+        ]);
+
+        $categoria->update($datos);
+
+        return redirect()->route('categorias.index')
+            ->with('success', 'Categoría actualizada correctamente.');
+    }
 }
