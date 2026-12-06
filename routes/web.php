@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\EquipoController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -26,3 +27,12 @@ Route::delete('/categorias/{categoria}', [CategoriaController::class, 'destroy']
     ->name('categorias.destroy');
 
 require __DIR__ . '/auth.php';
+
+Route::get('/equipos', [EquipoController::class, 'index'])
+    ->name('equipos.index');
+
+Route::post('/equipos', [EquipoController::class, 'store'])
+    ->name('equipos.store');
+
+Route::get('/equipos/crear', [EquipoController::class, 'create'])
+    ->name('equipos.create');
