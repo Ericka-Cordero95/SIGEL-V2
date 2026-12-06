@@ -42,4 +42,29 @@ class EquipoController extends Controller
         $categorias = Categoria::orderBy('nombre')->get();
         return view('equipos.edit', compact('equipo', 'categorias'));
     }
+
+    public function update(Request $request, Equipo $equipo)
+    {
+        $datos = $request->validate([
+            'codigo' => 'required|string|max:50|unique:equipos,codigo,' . $equipo->id,
+            'nombre' => 'required|string|max:100',
+            'categoria_id' => 'required|integer|exists:categorias,id,eliminado_en,NULL',
+            'estado' => 'required|in:habilitado,no_habilitado',
+        ], [
+            'codigo.unique' => 'Ya existe un equipo con ese código.',
+            'categoria_id.exists' => 'La categoría seleccionada no es válida.',
+        ]);
+
+        $equipo->update($datos);
+        return redirect()->route('equipos.index')
+            ->with('success', 'Equipo actualizado correctamente.');
+    }
+
+    public function destroy(Equipo $equipo)
+    {
+        $equipo->delete();
+
+        return redirect()->route('equipos.index')
+            ->with('success', 'Equipo eliminado correctamente.');
+    }
 }
