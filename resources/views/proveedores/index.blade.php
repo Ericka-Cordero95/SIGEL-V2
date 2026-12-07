@@ -15,9 +15,11 @@
         </div>
     @endif
 
-    <a href="{{ route('proveedores.create') }}" class="btn btn-primary mb-3">
-        Registrar proveedor
-    </a>
+    @if(auth()->user()->rol === 'administrador')
+        <a href="{{ route('proveedores.create') }}" class="btn btn-primary mb-3">
+            Registrar proveedor
+        </a>
+    @endif
 
     <table class="table table-bordered">
         <thead>
@@ -26,7 +28,10 @@
                 <th>Correo</th>
                 <th>Teléfono</th>
                 <th>Información general</th>
-                <th>Acciones</th>
+
+                @if(auth()->user()->rol === 'administrador')
+                    <th>Acciones</th>
+                @endif
             </tr>
         </thead>
         <tbody>
@@ -36,29 +41,33 @@
                     <td>{{ $proveedor->correo ?? '-' }}</td>
                     <td>{{ $proveedor->telefono ?? '-' }}</td>
                     <td>{{ $proveedor->informacion_general ?? '-' }}</td>
-                    <td>
-                        <a href="{{ route('proveedores.edit', $proveedor) }}"
-                           class="btn btn-outline-secondary btn-sm">
-                            Editar
-                        </a>
 
-                        <form action="{{ route('proveedores.destroy', $proveedor) }}"
-                              method="POST"
-                              class="d-inline"
-                              onsubmit="return confirm('¿Desea eliminar este proveedor?')">
-                            @csrf
-                            @method('DELETE')
+                    @if(auth()->user()->rol === 'administrador')
+                        <td>
+                            <a href="{{ route('proveedores.edit', $proveedor) }}"
+                               class="btn btn-outline-secondary btn-sm">
+                                Editar
+                            </a>
 
-                            <button type="submit"
-                                    class="btn btn-outline-secondary btn-sm">
-                                Eliminar
-                            </button>
-                        </form>
-                    </td>
+                            <form action="{{ route('proveedores.destroy', $proveedor) }}"
+                                  method="POST"
+                                  class="d-inline"
+                                  onsubmit="return confirm('¿Desea eliminar este proveedor?')">
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit"
+                                        class="btn btn-outline-secondary btn-sm">
+                                    Eliminar
+                                </button>
+                            </form>
+                        </td>
+                    @endif
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" class="text-center">
+                    <td colspan="{{ auth()->user()->rol === 'administrador' ? 5 : 4 }}"
+                        class="text-center">
                         No hay proveedores registrados.
                     </td>
                 </tr>

@@ -28,20 +28,25 @@ Route::delete('/categorias/{categoria}', [CategoriaController::class, 'destroy']
 
 
  // Rutas de proveedores
-Route::get('/proveedores', [ProveedorController::class, 'index'])
-    ->name('proveedores.index');
 
-Route::get('/proveedores/crear', [ProveedorController::class, 'create'])
-    ->name('proveedores.create');
+Route::middleware(['auth', 'rol:administrador,operador'])->group(function () {
+    Route::get('/proveedores', [ProveedorController::class, 'index'])
+        ->name('proveedores.index');
+});
 
-Route::post('/proveedores', [ProveedorController::class, 'store'])
-    ->name('proveedores.store');
+Route::middleware(['auth', 'rol:administrador'])->group(function () {
+    Route::get('/proveedores/crear', [ProveedorController::class, 'create'])
+        ->name('proveedores.create');
 
-Route::get('/proveedores/{proveedor}/editar', [ProveedorController::class, 'edit'])
-    ->name('proveedores.edit');
+    Route::post('/proveedores', [ProveedorController::class, 'store'])
+        ->name('proveedores.store');
 
-Route::put('/proveedores/{proveedor}', [ProveedorController::class, 'update'])
-    ->name('proveedores.update');
+    Route::get('/proveedores/{proveedor}/editar', [ProveedorController::class, 'edit'])
+        ->name('proveedores.edit');
 
-Route::delete('/proveedores/{proveedor}', [ProveedorController::class, 'destroy'])
-    ->name('proveedores.destroy');
+    Route::put('/proveedores/{proveedor}', [ProveedorController::class, 'update'])
+        ->name('proveedores.update');
+
+    Route::delete('/proveedores/{proveedor}', [ProveedorController::class, 'destroy'])
+        ->name('proveedores.destroy');
+});
