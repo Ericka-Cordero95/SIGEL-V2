@@ -57,4 +57,7 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/prestamos', [PrestamoController::class, 'store'])
         ->name('prestamos.store');
+
+    Route::patch('/prestamos/{prestamo}/devolver', [PrestamoController::class, 'devolver'])
+        ->name('prestamos.devolver');
 });

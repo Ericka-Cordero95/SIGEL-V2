@@ -17,6 +17,12 @@
         </div>
         @endif
 
+        @if (session('error'))
+        <div class="alert alert-danger">
+            {{ session('error') }}
+        </div>
+        @endif
+
         <a href="{{ route('prestamos.create') }}"
             class="btn btn-outline-secondary mb-3">
             Registrar préstamo
@@ -31,6 +37,7 @@
                     <th>Fecha de inicio</th>
                     <th>Devolución prevista</th>
                     <th>Estado</th>
+                    <th>Acciones</th>
                 </tr>
             </thead>
 
@@ -43,10 +50,26 @@
                     <td>{{ $prestamo->fecha_inicio->format('d/m/Y') }}</td>
                     <td>{{ $prestamo->fecha_fin_prevista->format('d/m/Y') }}</td>
                     <td>{{ $prestamo->estado }}</td>
+                    <td>
+                        @if ($prestamo->estado === 'activo')
+                        <form action="{{ route('prestamos.devolver', $prestamo->id) }}"
+                            method="POST"
+                            onsubmit="return confirm('¿Confirmar la devolución de este equipo?');">
+                            @csrf
+                            @method('PATCH')
+
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                Registrar devolución
+                            </button>
+                        </form>
+                        @else
+                        Devuelto
+                        @endif
+                    </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6">No hay préstamos registrados.</td>
+                    <td colspan="7">No hay préstamos registrados.</td>
                 </tr>
                 @endforelse
             </tbody>
