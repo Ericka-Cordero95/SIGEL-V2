@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\ProveedorController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -24,3 +25,23 @@ Route::put('/categorias/{categoria}', [CategoriaController::class, 'update'])
 
 Route::delete('/categorias/{categoria}', [CategoriaController::class, 'destroy'])
     ->name('categorias.destroy');
+
+
+ // Rutas de proveedores
+Route::get('/proveedores', [ProveedorController::class, 'index'])
+    ->name('proveedores.index');
+
+Route::get('/proveedores/crear', [ProveedorController::class, 'create'])
+    ->name('proveedores.create');
+
+Route::post('/proveedores', [ProveedorController::class, 'store'])
+    ->name('proveedores.store');
+
+Route::get('/proveedores/{proveedor}/editar', [ProveedorController::class, 'edit'])
+    ->name('proveedores.edit');
+
+Route::put('/proveedores/{proveedor}', [ProveedorController::class, 'update'])
+    ->name('proveedores.update');
+
+Route::delete('/proveedores/{proveedor}', [ProveedorController::class, 'destroy'])
+    ->name('proveedores.destroy');
