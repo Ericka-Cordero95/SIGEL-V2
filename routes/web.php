@@ -1,8 +1,10 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\EquipoController;
+use App\Http\Controllers\PrestamoController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -46,3 +48,13 @@ Route::put('/equipos/{equipo}', [EquipoController::class, 'update'])
 Route::delete('/equipos/{equipo}', [EquipoController::class, 'destroy'])
     ->name('equipos.destroy');
 
+Route::middleware('auth')->group(function () {
+    Route::get('/prestamos', [PrestamoController::class, 'index'])
+        ->name('prestamos.index');
+
+    Route::get('/prestamos/crear', [PrestamoController::class, 'create'])
+        ->name('prestamos.create');
+
+    Route::post('/prestamos', [PrestamoController::class, 'store'])
+        ->name('prestamos.store');
+});

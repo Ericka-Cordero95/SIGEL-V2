@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Préstamos - SIGEL</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+
+<body>
+    <div class="container mt-4">
+        <h1>Listado de préstamos</h1>
+
+        @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+        @endif
+
+        <a href="{{ route('prestamos.create') }}"
+            class="btn btn-outline-secondary mb-3">
+            Registrar préstamo
+        </a>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Equipo</th>
+                    <th>Fecha de inicio</th>
+                    <th>Devolución prevista</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @forelse ($prestamos as $prestamo)
+                <tr>
+                    <td>{{ $prestamo->id }}</td>
+                    <td>{{ $prestamo->usuario?->name ?? 'Usuario no disponible' }}</td>
+                    <td>{{ $prestamo->equipo?->nombre ?? 'Equipo no disponible' }}</td>
+                    <td>{{ $prestamo->fecha_inicio->format('d/m/Y') }}</td>
+                    <td>{{ $prestamo->fecha_fin_prevista->format('d/m/Y') }}</td>
+                    <td>{{ $prestamo->estado }}</td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="6">No hay préstamos registrados.</td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</body>
+
+</html>
