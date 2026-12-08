@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\ProveedorController;
+use App\Http\Controllers\UsuarioController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -49,4 +50,17 @@ Route::middleware(['auth', 'rol:administrador'])->group(function () {
 
     Route::delete('/proveedores/{proveedor}', [ProveedorController::class, 'destroy'])
         ->name('proveedores.destroy');
+});
+
+// Rutas de usuarios
+
+Route::middleware(['auth', 'rol:administrador'])->group(function () {
+    Route::get('/usuarios', [UsuarioController::class, 'index'])
+        ->name('usuarios.index');
+
+    Route::get('/usuarios/crear', [UsuarioController::class, 'create'])
+        ->name('usuarios.create');
+
+    Route::post('/usuarios', [UsuarioController::class, 'store'])
+        ->name('usuarios.store');
 });
