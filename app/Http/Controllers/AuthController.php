@@ -23,7 +23,6 @@ class AuthController extends Controller
         $clave = strtolower($datos['email']) . '|' . $request->ip();
 
         if (RateLimiter::tooManyAttempts($clave, 5)) {
-
             return back()->withErrors([
                 'email' => 'Demasiados intentos. Intente nuevamente en ' .
                     RateLimiter::availableIn($clave) . ' segundos.',
@@ -34,7 +33,7 @@ class AuthController extends Controller
             RateLimiter::clear($clave);
             $request->session()->regenerate();
 
-            return redirect()->intended(route('categorias.index'));
+            return redirect()->intended(route('inicio'));
         }
 
         RateLimiter::hit($clave, 60);
@@ -54,3 +53,4 @@ class AuthController extends Controller
         return redirect()->route('login');
     }
 }
+    

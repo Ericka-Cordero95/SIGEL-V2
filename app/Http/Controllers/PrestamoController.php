@@ -56,22 +56,24 @@ class PrestamoController extends Controller
             ])->withInput();
         }
 
-        $prestamoActivo = Prestamo::where('equipo_id', $equipo->id)
-            ->where('estado', 'activo')
-            ->exists();
-
-        if ($prestamoActivo) {
-            return back()->withErrors([
-                'equipo_id' => 'El equipo ya tiene un préstamo activo.',
-            ])->withInput();
-        }
-
         $dias = Carbon::parse($datos['fecha_inicio'])
             ->diffInDays(Carbon::parse($datos['fecha_fin_prevista']));
 
         if (!$validador->esValida((int) $dias, $equipo->categoria)) {
             return back()->withErrors([
                 'fecha_fin_prevista' => 'La duración supera el máximo permitido.',
+            ])->withInput();
+        }
+
+        $conflicto = Prestamo::where('equipo_id', $equipo->id)
+            ->where('estado', 'activo')
+            ->whereDate('fecha_inicio', '<=', $datos['fecha_fin_prevista'])
+            ->whereDate('fecha_fin_prevista', '>=', $datos['fecha_inicio'])
+            ->exists();
+
+        if ($conflicto) {
+            return back()->withErrors([
+                'equipo_id' => 'El equipo ya tiene un préstamo activo en las fechas seleccionadas.',
             ])->withInput();
         }
 

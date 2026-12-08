@@ -5,10 +5,15 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\EquipoController;
 use App\Http\Controllers\PrestamoController;
+use App\Http\Controllers\CalendarioController;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('login');
 });
+
+Route::middleware('auth')->get('/inicio', function () {
+    return view('inicio');
+})->name('inicio');
 
 Route::get('/categorias', [CategoriaController::class, 'index'])
     ->name('categorias.index');
@@ -60,4 +65,7 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('/prestamos/{prestamo}/devolver', [PrestamoController::class, 'devolver'])
         ->name('prestamos.devolver');
+
+    Route::get('/calendario', [CalendarioController::class, 'index'])
+        ->name('calendario.index');
 });

@@ -3,74 +3,90 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Categorías - SIGEL</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 </head>
 
 <body>
-    <h1>Listado de categorías</h1>
-    @auth
-    <p>Sesión iniciada como: {{ auth()->user()->name }}</p>
+    <div class="container mt-4">
 
-    <form action="{{ route('logout') }}" method="POST">
-        @csrf
-        <button type="submit" class="btn btn-outline-secondary btn-sm">
-            Cerrar sesión
-        </button>
-    </form>
-    @endauth
-    @if (session('success'))
-    <p style="color: green;">{{ session('success') }}</p>
-    @endif
-    @if (session('error'))
-    <p style="color: red;">{{ session('error') }}</p>
-    @endif
+        <h1>Listado de categorías</h1>
 
-    <p>
-        <a href="{{ route('categorias.create') }}">
-            Registrar nueva categoría
-        </a>
-    </p>
+        @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+        @endif
 
-    <table border="1" cellpadding="8">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nombre</th>
-                <th>Días máximos</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse ($categorias as $categoria)
-            <tr>
-                <td>{{ $categoria->id }}</td>
-                <td>{{ $categoria->nombre }}</td>
-                <td>{{ $categoria->dias_max_prestamo }}</td>
-                <td>
-                    <a href="{{ route('categorias.edit', $categoria->id) }}"
-                        class="btn btn-outline-secondary btn-sm">
-                        Editar
-                    </a>
-                    <form action="{{ route('categorias.destroy', $categoria->id) }}"
-                        method="POST">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit"
-                            class="btn btn-outline-secondary btn-sm"
-                            onclick="return confirm('¿Seguro que desea eliminar esta categoría?')">
-                            Eliminar
-                        </button>
-                    </form>
-                </td>
-            </tr>
-            @empty
-            <tr>
-                <td colspan="4">No hay categorías registradas.</td>
-            </tr>
-            @endforelse
-        </tbody>
-    </table>
+        @if (session('error'))
+        <div class="alert alert-danger">
+            {{ session('error') }}
+        </div>
+        @endif
+
+        <div class="mb-3">
+            <a href="{{ route('categorias.create') }}"
+                class="btn btn-outline-secondary">
+                Registrar categoría
+            </a>
+
+            <a href="{{ route('inicio') }}"
+                class="btn btn-outline-secondary">
+                Volver al inicio
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Días máximos</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @forelse ($categorias as $categoria)
+                    <tr>
+                        <td>{{ $categoria->id }}</td>
+                        <td>{{ $categoria->nombre }}</td>
+                        <td>{{ $categoria->dias_max_prestamo }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <a href="{{ route('categorias.edit', $categoria->id) }}"
+                                    class="btn btn-outline-secondary btn-sm mr-2">
+                                    Editar
+                                </a>
+
+                                <form action="{{ route('categorias.destroy', $categoria->id) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('¿Seguro que desea eliminar esta categoría?');">
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button type="submit"
+                                        class="btn btn-outline-danger btn-sm">
+                                        Eliminar
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="4">
+                            No hay categorías registradas.
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+    </div>
 </body>
 
 </html>
