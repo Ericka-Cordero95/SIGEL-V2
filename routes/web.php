@@ -54,6 +54,7 @@ Route::middleware(['auth', 'rol:administrador'])->group(function () {
 
 // Rutas de usuarios
 
+
 Route::middleware(['auth', 'rol:administrador'])->group(function () {
     Route::get('/usuarios', [UsuarioController::class, 'index'])
         ->name('usuarios.index');
@@ -63,4 +64,11 @@ Route::middleware(['auth', 'rol:administrador'])->group(function () {
 
     Route::post('/usuarios', [UsuarioController::class, 'store'])
         ->name('usuarios.store');
+
+    Route::get('/usuarios/{usuario}/editar', [UsuarioController::class, 'edit'])
+        ->name('usuarios.edit');
+
+    Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])
+        ->name('usuarios.update');
 });
+

@@ -25,6 +25,7 @@
                 <th>Nombre</th>
                 <th>Correo</th>
                 <th>Rol</th>
+                <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -33,10 +34,16 @@
                     <td>{{ $usuario->name }}</td>
                     <td>{{ $usuario->email }}</td>
                     <td>{{ ucfirst($usuario->rol) }}</td>
+                    <td>
+                        <a href="{{ route('usuarios.edit', $usuario) }}"
+                           class="btn btn-outline-secondary btn-sm">
+                            Editar
+                        </a>
+                    </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="3" class="text-center">
+                    <td colspan="4" class="text-center">
                         No hay usuarios registrados.
                     </td>
                 </tr>

@@ -48,4 +48,50 @@ class UsuarioController extends Controller
         return redirect()->route('usuarios.index')
             ->with('success', 'Usuario registrado correctamente.');
     }
+
+
+    public function edit(User $usuario)
+    {
+        return view('usuarios.edit', compact('usuario'));
+    }
+
+    public function update(Request $request, User $usuario, CorreoService $correoService)
+    {
+        $datos = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'password' => 'nullable|string|min:8|confirmed',
+            'rol' => 'required|in:administrador,operador,profesor',
+        ]);
+
+        $datos['email'] = strtolower(trim($datos['email']));
+
+        if (!$correoService->dominioPermitido($datos['email'])) {
+            return back()->withErrors([
+                'email' => 'El dominio del correo no está permitido.',
+            ])->withInput($request->except('password', 'password_confirmation'));
+        }
+
+        if (!$correoService->correoDisponible($datos['email'], $usuario->id)) {
+            return back()->withErrors([
+                'email' => 'El correo ya está registrado.',
+            ])->withInput($request->except('password', 'password_confirmation'));
+        }
+
+        if (empty($datos['password'])) {
+            unset($datos['password']);
+        }
+
+        if ($usuario->id === auth()->id() && $datos['rol'] !== $usuario->rol) {
+            return back()->withErrors([
+                'rol' => 'No puede modificar su propio rol.',
+            ])->withInput($request->except('password', 'password_confirmation'));
+        }
+
+        $usuario->update($datos);
+
+        return redirect()->route('usuarios.index')
+            ->with('success', 'Usuario actualizado correctamente.');
+    }
+
 }
