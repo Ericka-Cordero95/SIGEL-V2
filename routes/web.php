@@ -76,4 +76,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/reportes/equipos/csv', [ReporteController::class, 'exportarEquiposCsv'])
         ->name('reportes.equipos.csv');
+
+    Route::get('/reportes/reservas', [ReporteController::class, 'reservasPorUsuario'])
+        ->name('reportes.reservas');
 });

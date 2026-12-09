@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\DB;
 
 class ReporteController extends Controller
 {
+
+    // PRIMER REPORTE: EQUIPOS DE MAYOR USO
+
     private function consultarEquipos(Request $request)
     {
         $datos = $request->validate([
@@ -92,5 +95,78 @@ class ReporteController extends Controller
         }, 'equipos_mayor_uso.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    // SEGUNDO REPORTE: DISPOSITIVOS RESERVADOS POR USUARIO
+
+    private function consultarReservas(Request $request)
+    {
+        $datos = $request->validate([
+            'usuario_id' => 'nullable|integer|exists:users,id',
+            'fecha_inicio' => 'nullable|required_with:fecha_fin|date',
+            'fecha_fin' => 'nullable|required_with:fecha_inicio|date|after_or_equal:fecha_inicio',
+        ], [
+            'usuario_id.integer' => 'El usuario seleccionado no es válido.',
+            'usuario_id.exists' => 'El usuario seleccionado no existe.',
+            'fecha_inicio.required_with' => 'Debe indicar la fecha de inicio.',
+            'fecha_inicio.date' => 'La fecha de inicio no es válida.',
+            'fecha_fin.required_with' => 'Debe indicar la fecha de fin.',
+            'fecha_fin.date' => 'La fecha de fin no es válida.',
+            'fecha_fin.after_or_equal' => 'La fecha de fin no puede ser anterior a la fecha de inicio.',
+        ]);
+
+        $consulta = DB::table('prestamos')
+            ->join('users', 'prestamos.usuario_id', '=', 'users.id')
+            ->join('equipos', 'prestamos.equipo_id', '=', 'equipos.id')
+            ->select(
+                'prestamos.id',
+                'users.name as usuario',
+                'equipos.codigo',
+                'equipos.nombre as equipo',
+                'prestamos.fecha_inicio',
+                'prestamos.fecha_fin_prevista',
+                'prestamos.estado'
+            );
+
+        if (!empty($datos['usuario_id'])) {
+            $consulta->where(
+                'prestamos.usuario_id',
+                $datos['usuario_id']
+            );
+        }
+
+        if (!empty($datos['fecha_inicio'])) {
+            $consulta->whereDate(
+                'prestamos.fecha_inicio',
+                '>=',
+                $datos['fecha_inicio']
+            );
+        }
+
+        if (!empty($datos['fecha_fin'])) {
+            $consulta->whereDate(
+                'prestamos.fecha_inicio',
+                '<=',
+                $datos['fecha_fin']
+            );
+        }
+
+        return $consulta
+            ->orderByDesc('prestamos.fecha_inicio')
+            ->orderByDesc('prestamos.id');
+    }
+
+    public function reservasPorUsuario(Request $request)
+    {
+        $reservas = $this->consultarReservas($request)
+            ->paginate(10)
+            ->withQueryString();
+
+        $usuarios = DB::table('users')
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->get();
+
+        return view('reportes.reservas', compact('reservas', 'usuarios'));
     }
 }

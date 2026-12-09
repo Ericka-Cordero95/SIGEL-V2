@@ -57,7 +57,14 @@
             <div class="col-md-6 mb-4">
                 <a href="{{ route('reportes.equipos') }}"
                     class="btn btn-outline-dark btn-lg btn-block py-5">
-                    Reportes
+                    Equipos de mayor uso
+                </a>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <a href="{{ route('reportes.reservas') }}"
+                    class="btn btn-outline-dark btn-lg btn-block py-5">
+                    Dispositivos reservados por usuario
                 </a>
             </div>
 
