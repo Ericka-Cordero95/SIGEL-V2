@@ -6,6 +6,8 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\EquipoController;
 use App\Http\Controllers\PrestamoController;
 use App\Http\Controllers\CalendarioController;
+use App\Http\Controllers\ReporteController;
+
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -68,4 +70,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/calendario', [CalendarioController::class, 'index'])
         ->name('calendario.index');
+
+    Route::get('/reportes/equipos', [ReporteController::class, 'equiposMasUsados'])
+        ->name('reportes.equipos');
+
+    Route::get('/reportes/equipos/csv', [ReporteController::class, 'exportarEquiposCsv'])
+        ->name('reportes.equipos.csv');
 });
