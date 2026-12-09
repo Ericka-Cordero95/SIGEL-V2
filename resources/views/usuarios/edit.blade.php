@@ -61,6 +61,7 @@
             <label for="rol" class="form-label">Rol</label>
 
             <select id="rol" name="rol" class="form-select" required>
+
                 <option value="administrador"
                     {{ old('rol', $usuario->rol) === 'administrador' ? 'selected' : '' }}>
                     Administrador
@@ -75,6 +76,7 @@
                     {{ old('rol', $usuario->rol) === 'profesor' ? 'selected' : '' }}>
                     Profesor
                 </option>
+
             </select>
 
             @error('rol')

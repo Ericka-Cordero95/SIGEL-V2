@@ -70,5 +70,8 @@ Route::middleware(['auth', 'rol:administrador'])->group(function () {
 
     Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])
         ->name('usuarios.update');
+
+    Route::delete('/usuarios/{usuario}', [UsuarioController::class, 'destroy'])
+        ->name('usuarios.destroy');
 });
 

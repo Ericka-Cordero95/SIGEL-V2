@@ -94,4 +94,17 @@ class UsuarioController extends Controller
             ->with('success', 'Usuario actualizado correctamente.');
     }
 
+    public function destroy(User $usuario)
+    {
+        if ($usuario->id === auth()->id()) {
+            return redirect()->route('usuarios.index')
+                ->with('error', 'No puede eliminar su propia cuenta.');
+        }
+
+        $usuario->delete();
+
+        return redirect()->route('usuarios.index')
+            ->with('success', 'Usuario eliminado correctamente.');
+    }
+
 }
