@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Editar categoría - SIGEL</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 </head>
 
 <body>
@@ -31,12 +32,17 @@
         <p style="color: red;">{{ $message }}</p>
         @enderror
 
-        <button type="submit">Guardar cambios</button>
-    </form>
+        <div class="mt-3">
+            <button type="submit" class="btn btn-outline-secondary">
+                Guardar cambios
+            </button>
 
-    <p>
-        <a href="{{ route('categorias.index') }}">Volver al listado</a>
-    </p>
+            <a href="{{ route('categorias.index') }}"
+                class="btn btn-outline-secondary">
+                Volver
+            </a>
+        </div>
+    </form>
 </body>
 
 </html>

@@ -9,14 +9,25 @@
 
 <body>
     <h1>Listado de equipos</h1>
+
     @if (session('success'))
     <div class="alert alert-success">
         {{ session('success') }}
     </div>
     @endif
-    <a href="{{ route('equipos.create') }}" class="btn btn-outline-secondary mb-3">
-        Registrar equipo
-    </a>
+
+    <div class="mb-3">
+        <a href="{{ route('equipos.create') }}"
+            class="btn btn-outline-secondary">
+            Registrar equipo
+        </a>
+
+        <a href="{{ route('inicio') }}"
+            class="btn btn-outline-secondary">
+            Volver al inicio
+        </a>
+    </div>
+
     <table border="1" cellpadding="8">
         <thead>
             <tr>
@@ -28,6 +39,7 @@
                 <th>Acciones</th>
             </tr>
         </thead>
+
         <tbody>
             @forelse ($equipos as $equipo)
             <tr>
@@ -49,7 +61,8 @@
                         @csrf
                         @method('DELETE')
 
-                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <button type="submit"
+                            class="btn btn-outline-danger btn-sm">
                             Eliminar
                         </button>
                     </form>

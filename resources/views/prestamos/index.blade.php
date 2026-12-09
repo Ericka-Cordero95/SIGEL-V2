@@ -23,10 +23,22 @@
         </div>
         @endif
 
-        <a href="{{ route('prestamos.create') }}"
-            class="btn btn-outline-secondary mb-3">
-            Registrar préstamo
-        </a>
+        <div class="mb-3">
+            <a href="{{ route('prestamos.create') }}"
+                class="btn btn-outline-secondary">
+                Registrar préstamo
+            </a>
+
+            <a href="{{ route('calendario.index') }}"
+                class="btn btn-outline-secondary">
+                Calendario de disponibilidad
+            </a>
+
+            <a href="{{ route('inicio') }}"
+                class="btn btn-outline-secondary">
+                Volver al inicio
+            </a>
+        </div>
 
         <table class="table table-bordered">
             <thead>
@@ -58,7 +70,8 @@
                             @csrf
                             @method('PATCH')
 
-                            <button type="submit" class="btn btn-outline-secondary btn-sm">
+                            <button type="submit"
+                                class="btn btn-outline-secondary btn-sm">
                                 Registrar devolución
                             </button>
                         </form>
@@ -69,7 +82,9 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="7">No hay préstamos registrados.</td>
+                    <td colspan="7">
+                        No hay préstamos registrados.
+                    </td>
                 </tr>
                 @endforelse
             </tbody>

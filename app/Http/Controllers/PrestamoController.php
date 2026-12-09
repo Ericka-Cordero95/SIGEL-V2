@@ -9,6 +9,8 @@ use App\Services\ValidarDuracionPrestamo;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
 
 class PrestamoController extends Controller
 {
@@ -48,42 +50,62 @@ class PrestamoController extends Controller
             'fecha_fin_prevista.after' => 'La fecha de devolución prevista debe ser posterior a la fecha de inicio.',
         ]);
 
-        $equipo = Equipo::with('categoria')->findOrFail($datos['equipo_id']);
+        $resultado = DB::transaction(function () use ($datos, $validador) {
 
-        if ($equipo->estado !== 'habilitado' || !$equipo->categoria) {
+            // Bloquear el equipo mientras se comprueba y registra el préstamo.
+            $equipo = Equipo::with('categoria')
+                ->lockForUpdate()
+                ->find($datos['equipo_id']);
+
+            if (!$equipo || $equipo->estado !== 'habilitado' || !$equipo->categoria) {
+                return [
+                    'error' => 'El equipo no está disponible.',
+                    'campo' => 'equipo_id',
+                ];
+            }
+
+            // Comprobar la duración máxima permitida.
+            $dias = Carbon::parse($datos['fecha_inicio'])
+                ->diffInDays(Carbon::parse($datos['fecha_fin_prevista']));
+
+            if (!$validador->esValida((int) $dias, $equipo->categoria)) {
+                return [
+                    'error' => 'La duración supera el máximo permitido.',
+                    'campo' => 'fecha_fin_prevista',
+                ];
+            }
+
+            // Comprobar si hay préstamos activos en las fechas solicitadas.
+            $conflicto = Prestamo::where('equipo_id', $equipo->id)
+                ->where('estado', 'activo')
+                ->whereDate('fecha_inicio', '<=', $datos['fecha_fin_prevista'])
+                ->whereDate('fecha_fin_prevista', '>=', $datos['fecha_inicio'])
+                ->exists();
+
+            if ($conflicto) {
+                return [
+                    'error' => 'El equipo ya tiene un préstamo activo en las fechas seleccionadas.',
+                    'campo' => 'equipo_id',
+                ];
+            }
+
+            // Registrar el préstamo dentro de la misma transacción.
+            Prestamo::create([
+                'usuario_id' => Auth::id(),
+                'equipo_id' => $equipo->id,
+                'fecha_inicio' => $datos['fecha_inicio'],
+                'fecha_fin_prevista' => $datos['fecha_fin_prevista'],
+                'estado' => 'activo',
+            ]);
+
+            return ['success' => true];
+        }, 3);
+
+        if (isset($resultado['error'])) {
             return back()->withErrors([
-                'equipo_id' => 'El equipo no está disponible.',
+                $resultado['campo'] => $resultado['error'],
             ])->withInput();
         }
-
-        $dias = Carbon::parse($datos['fecha_inicio'])
-            ->diffInDays(Carbon::parse($datos['fecha_fin_prevista']));
-
-        if (!$validador->esValida((int) $dias, $equipo->categoria)) {
-            return back()->withErrors([
-                'fecha_fin_prevista' => 'La duración supera el máximo permitido.',
-            ])->withInput();
-        }
-
-        $conflicto = Prestamo::where('equipo_id', $equipo->id)
-            ->where('estado', 'activo')
-            ->whereDate('fecha_inicio', '<=', $datos['fecha_fin_prevista'])
-            ->whereDate('fecha_fin_prevista', '>=', $datos['fecha_inicio'])
-            ->exists();
-
-        if ($conflicto) {
-            return back()->withErrors([
-                'equipo_id' => 'El equipo ya tiene un préstamo activo en las fechas seleccionadas.',
-            ])->withInput();
-        }
-
-        Prestamo::create([
-            'usuario_id' => Auth::id(),
-            'equipo_id' => $equipo->id,
-            'fecha_inicio' => $datos['fecha_inicio'],
-            'fecha_fin_prevista' => $datos['fecha_fin_prevista'],
-            'estado' => 'activo',
-        ]);
 
         return redirect()->route('prestamos.index')
             ->with('success', 'Préstamo registrado correctamente.');

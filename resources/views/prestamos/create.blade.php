@@ -74,15 +74,19 @@
                 Guardar préstamo
             </button>
 
+            @if (request()->query('origen') === 'calendario')
+            <a href="{{ route('calendario.index', [
+                    'semana' => request()->query('semana'),
+                    'equipo_id' => request()->query('equipo_id')
+                ]) }}" class="btn btn-outline-secondary">
+                Volver
+            </a>
+            @else
             <a href="{{ route('prestamos.index') }}"
                 class="btn btn-outline-secondary">
-                Volver a préstamos
+                Volver
             </a>
-
-            <a href="{{ route('calendario.index') }}"
-                class="btn btn-outline-secondary">
-                Volver al calendario
-            </a>
+            @endif
 
         </form>
 

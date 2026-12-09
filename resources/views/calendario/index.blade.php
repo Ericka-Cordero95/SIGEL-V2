@@ -49,7 +49,7 @@
 
                     <option value="">Todos los equipos</option>
 
-                    @foreach (\App\Models\Equipo::orderBy('nombre')->get() as $equipo)
+                    @foreach ($todosEquipos as $equipo)
                     <option value="{{ $equipo->id }}"
                         @selected(request('equipo_id')==$equipo->id)>
                         {{ $equipo->codigo }} - {{ $equipo->nombre }}
@@ -59,7 +59,7 @@
                 </select>
             </div>
 
-            <button type="submit" class="btn btn-primary">
+            <button type="submit" class="btn btn-outline-secondary">
                 Aplicar filtro
             </button>
 
@@ -114,9 +114,11 @@
                             </span>
                             @else
                             <a href="{{ route('prestamos.create', [
-        'equipo_id' => $equipo->id,
-        'fecha_inicio' => $fecha
-    ]) }}" class="btn btn-outline-success btn-sm">
+                                            'equipo_id' => $equipo->id,
+                                            'fecha_inicio' => $fecha,
+                                            'origen' => 'calendario',
+                                            'semana' => $inicio->toDateString()
+                                        ]) }}" class="btn btn-outline-success btn-sm">
                                 Disponible
                             </a>
                             @endif
@@ -135,9 +137,9 @@
             </table>
         </div>
 
-        <a href="{{ route('prestamos.index') }}"
+        <a href="{{ route('inicio') }}"
             class="btn btn-outline-secondary mt-3">
-            Volver a préstamos
+            Volver al inicio
         </a>
 
     </div>
