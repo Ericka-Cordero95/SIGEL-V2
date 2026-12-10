@@ -1,0 +1,320 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Models\Configuracion;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class UsuarioTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Configuracion::updateOrCreate(
+            ['clave' => 'dominios_permitidos'],
+            ['valor' => 'utn.ac.cr,sigel.local']
+        );
+    }
+
+    public function test_administrador_puede_registrar_usuario(): void
+    {
+        $this->actingAs(User::factory()->create([
+            'rol' => 'administrador',
+        ]));
+
+        $respuesta = $this->post(route('usuarios.store'), [
+            'name' => 'Usuario de prueba',
+            'email' => 'usuario@utn.ac.cr',
+            'password' => 'Prueba123',
+            'password_confirmation' => 'Prueba123',
+            'rol' => 'profesor',
+        ]);
+
+        $respuesta->assertRedirect(route('usuarios.index'));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'usuario@utn.ac.cr',
+            'rol' => 'profesor',
+        ]);
+
+        $usuario = User::where('email', 'usuario@utn.ac.cr')->first();
+
+        $this->assertTrue(Hash::check('Prueba123', $usuario->password));
+    }
+
+    public function test_rechaza_dominio_no_permitido(): void
+    {
+        $this->actingAs(User::factory()->create([
+            'rol' => 'administrador',
+        ]));
+
+        $respuesta = $this->post(route('usuarios.store'), [
+            'name' => 'Usuario de prueba',
+            'email' => 'usuario@gmail.com',
+            'password' => 'Prueba123',
+            'password_confirmation' => 'Prueba123',
+            'rol' => 'profesor',
+        ]);
+
+        $respuesta->assertSessionHasErrors('email');
+
+        $this->assertDatabaseMissing('users', [
+            'email' => 'usuario@gmail.com',
+        ]);
+    }
+
+    public function test_rechaza_correo_duplicado(): void
+    {
+        $this->actingAs(User::factory()->create([
+            'rol' => 'administrador',
+        ]));
+
+        User::factory()->create([
+            'email' => 'usuario@utn.ac.cr',
+        ]);
+
+        $respuesta = $this->post(route('usuarios.store'), [
+            'name' => 'Otro usuario',
+            'email' => 'usuario@utn.ac.cr',
+            'password' => 'Prueba123',
+            'password_confirmation' => 'Prueba123',
+            'rol' => 'profesor',
+        ]);
+
+        $respuesta->assertSessionHasErrors('email');
+    }
+
+    public function test_rechaza_correo_duplicado_en_mayusculas(): void
+    {
+        $this->actingAs(User::factory()->create([
+            'rol' => 'administrador',
+        ]));
+
+        User::factory()->create([
+            'email' => 'usuario@utn.ac.cr',
+        ]);
+
+        $respuesta = $this->post(route('usuarios.store'), [
+            'name' => 'Otro usuario',
+            'email' => 'USUARIO@UTN.AC.CR',
+            'password' => 'Prueba123',
+            'password_confirmation' => 'Prueba123',
+            'rol' => 'profesor',
+        ]);
+
+        $respuesta->assertSessionHasErrors('email');
+    }
+
+    public function test_administrador_puede_listar_usuarios(): void
+    {
+        $this->actingAs(User::factory()->create([
+            'rol' => 'administrador',
+        ]));
+
+        $this->get(route('usuarios.index'))->assertOk();
+        $this->get(route('usuarios.create'))->assertOk();
+    }
+
+    public function test_administrador_puede_editar_usuario(): void
+    {
+        $this->actingAs(User::factory()->create([
+            'rol' => 'administrador',
+        ]));
+
+        $usuario = User::factory()->create([
+            'email' => 'original@utn.ac.cr',
+            'rol' => 'profesor',
+        ]);
+
+        $this->get(route('usuarios.edit', $usuario))->assertOk();
+
+        $respuesta = $this->put(route('usuarios.update', $usuario), [
+            'name' => 'Usuario actualizado',
+            'email' => 'actualizado@utn.ac.cr',
+            'rol' => 'operador',
+        ]);
+
+        $respuesta->assertRedirect(route('usuarios.index'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $usuario->id,
+            'name' => 'Usuario actualizado',
+            'email' => 'actualizado@utn.ac.cr',
+            'rol' => 'operador',
+        ]);
+    }
+
+    public function test_puede_conservar_correo_actual(): void
+    {
+        $this->actingAs(User::factory()->create([
+            'rol' => 'administrador',
+        ]));
+
+        $usuario = User::factory()->create([
+            'email' => 'usuario@utn.ac.cr',
+            'rol' => 'profesor',
+        ]);
+
+        $respuesta = $this->put(route('usuarios.update', $usuario), [
+            'name' => 'Nombre actualizado',
+            'email' => 'usuario@utn.ac.cr',
+            'rol' => 'profesor',
+        ]);
+
+        $respuesta->assertRedirect(route('usuarios.index'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $usuario->id,
+            'name' => 'Nombre actualizado',
+            'email' => 'usuario@utn.ac.cr',
+        ]);
+    }
+
+    public function test_conserva_contrasena_si_no_se_modifica(): void
+    {
+        $this->actingAs(User::factory()->create([
+            'rol' => 'administrador',
+        ]));
+
+        $usuario = User::factory()->create([
+            'email' => 'usuario@utn.ac.cr',
+            'rol' => 'profesor',
+        ]);
+
+        $contrasenaOriginal = $usuario->password;
+
+        $respuesta = $this->put(route('usuarios.update', $usuario), [
+            'name' => 'Usuario actualizado',
+            'email' => 'usuario@utn.ac.cr',
+            'rol' => 'profesor',
+        ]);
+
+        $respuesta->assertRedirect(route('usuarios.index'));
+
+        $this->assertSame(
+            $contrasenaOriginal,
+            $usuario->fresh()->password
+        );
+    }
+
+    public function test_administrador_no_puede_cambiar_su_propio_rol(): void
+    {
+        $administrador = User::factory()->create([
+            'email' => 'admin@utn.ac.cr',
+            'rol' => 'administrador',
+        ]);
+
+        $this->actingAs($administrador);
+
+        $respuesta = $this->put(
+            route('usuarios.update', $administrador),
+            [
+                'name' => $administrador->name,
+                'email' => $administrador->email,
+                'rol' => 'profesor',
+            ]
+        );
+
+        $respuesta->assertSessionHasErrors('rol');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $administrador->id,
+            'rol' => 'administrador',
+        ]);
+    }
+
+    public function test_administrador_puede_eliminar_otro_usuario(): void
+    {
+        $this->actingAs(User::factory()->create([
+            'rol' => 'administrador',
+        ]));
+
+        $usuario = User::factory()->create([
+            'rol' => 'profesor',
+        ]);
+
+        $respuesta = $this->delete(
+            route('usuarios.destroy', $usuario)
+        );
+
+        $respuesta->assertRedirect(route('usuarios.index'));
+
+        $this->assertDatabaseMissing('users', [
+            'id' => $usuario->id,
+        ]);
+    }
+
+    public function test_administrador_no_puede_eliminar_su_cuenta(): void
+    {
+        $administrador = User::factory()->create([
+            'rol' => 'administrador',
+        ]);
+
+        $this->actingAs($administrador);
+
+        $respuesta = $this->delete(
+            route('usuarios.destroy', $administrador)
+        );
+
+        $respuesta->assertRedirect(route('usuarios.index'));
+        $respuesta->assertSessionHas('error');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $administrador->id,
+        ]);
+    }
+
+    public function test_operador_no_puede_administrar_usuarios(): void
+    {
+        $this->actingAs(User::factory()->create([
+            'rol' => 'operador',
+        ]));
+
+        $usuario = User::factory()->create([
+            'rol' => 'profesor',
+        ]);
+
+        $this->get(route('usuarios.index'))->assertForbidden();
+        $this->get(route('usuarios.create'))->assertForbidden();
+        $this->post(route('usuarios.store'), [])->assertForbidden();
+
+        $this->get(route('usuarios.edit', $usuario))
+            ->assertForbidden();
+
+        $this->put(route('usuarios.update', $usuario), [])
+            ->assertForbidden();
+
+        $this->delete(route('usuarios.destroy', $usuario))
+            ->assertForbidden();
+    }
+
+    public function test_profesor_no_puede_administrar_usuarios(): void
+    {
+        $this->actingAs(User::factory()->create([
+            'rol' => 'profesor',
+        ]));
+
+        $usuario = User::factory()->create([
+            'rol' => 'profesor',
+        ]);
+
+        $this->get(route('usuarios.index'))->assertForbidden();
+        $this->get(route('usuarios.create'))->assertForbidden();
+        $this->post(route('usuarios.store'), [])->assertForbidden();
+
+        $this->get(route('usuarios.edit', $usuario))
+            ->assertForbidden();
+
+        $this->put(route('usuarios.update', $usuario), [])
+            ->assertForbidden();
+
+        $this->delete(route('usuarios.destroy', $usuario))
+            ->assertForbidden();
+    }
+}
