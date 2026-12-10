@@ -54,6 +54,24 @@
                 </a>
             </div>
 
+            @if (in_array(auth()->user()->rol, ['administrador', 'operador'], true))
+            <div class="col-md-6 mb-4">
+                <a href="{{ route('proveedores.index') }}"
+                    class="btn btn-outline-dark btn-lg btn-block py-5">
+                    Proveedores
+                </a>
+            </div>
+            @endif
+
+            @if (auth()->user()->rol === 'administrador')
+
+            <div class="col-md-6 mb-4">
+                <a href="{{ route('usuarios.index') }}"
+                    class="btn btn-outline-dark btn-lg btn-block py-5">
+                    Usuarios
+                </a>
+            </div>
+
             <div class="col-md-6 mb-4">
                 <a href="{{ route('reportes.equipos') }}"
                     class="btn btn-outline-dark btn-lg btn-block py-5">
@@ -67,6 +85,8 @@
                     Dispositivos reservados por usuario
                 </a>
             </div>
+
+            @endif
 
         </div>
 

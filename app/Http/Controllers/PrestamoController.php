@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-
 use App\Models\Equipo;
 use App\Models\Prestamo;
 use App\Services\ValidarDuracionPrestamo;
@@ -11,12 +10,19 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-
 class PrestamoController extends Controller
 {
     public function index()
     {
-        $prestamos = Prestamo::with(['usuario', 'equipo'])
+        $consulta = Prestamo::with(['usuario', 'equipo']);
+
+        // Administradores y operadores pueden consultar todos los préstamos.
+        // Los demás usuarios solo pueden consultar sus propios préstamos.
+        if (!in_array(Auth::user()->rol, ['administrador', 'operador'], true)) {
+            $consulta->where('usuario_id', Auth::id());
+        }
+
+        $prestamos = $consulta
             ->orderBy('id', 'desc')
             ->get();
 
@@ -52,7 +58,7 @@ class PrestamoController extends Controller
 
         $resultado = DB::transaction(function () use ($datos, $validador) {
 
-            // Bloquear el equipo mientras se comprueba y registra el préstamo.
+            // Bloquear el equipo durante el registro del préstamo.
             $equipo = Equipo::with('categoria')
                 ->lockForUpdate()
                 ->find($datos['equipo_id']);
@@ -64,7 +70,7 @@ class PrestamoController extends Controller
                 ];
             }
 
-            // Comprobar la duración máxima permitida.
+            // Validar la duración máxima.
             $dias = Carbon::parse($datos['fecha_inicio'])
                 ->diffInDays(Carbon::parse($datos['fecha_fin_prevista']));
 
@@ -75,7 +81,7 @@ class PrestamoController extends Controller
                 ];
             }
 
-            // Comprobar si hay préstamos activos en las fechas solicitadas.
+            // Evitar préstamos activos con fechas superpuestas.
             $conflicto = Prestamo::where('equipo_id', $equipo->id)
                 ->where('estado', 'activo')
                 ->whereDate('fecha_inicio', '<=', $datos['fecha_fin_prevista'])
@@ -89,7 +95,7 @@ class PrestamoController extends Controller
                 ];
             }
 
-            // Registrar el préstamo dentro de la misma transacción.
+            // El préstamo pertenece al usuario que inició sesión.
             Prestamo::create([
                 'usuario_id' => Auth::id(),
                 'equipo_id' => $equipo->id,
@@ -113,6 +119,11 @@ class PrestamoController extends Controller
 
     public function devolver(Prestamo $prestamo)
     {
+        // Solo administradores y operadores pueden registrar devoluciones.
+        if (!in_array(Auth::user()->rol, ['administrador', 'operador'], true)) {
+            abort(403, 'No tiene permiso para registrar devoluciones.');
+        }
+
         if ($prestamo->estado !== 'activo') {
             return redirect()->route('prestamos.index')
                 ->with('error', 'Este préstamo ya fue devuelto.');

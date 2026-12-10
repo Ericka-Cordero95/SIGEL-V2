@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -17,32 +18,41 @@ Route::middleware('auth')->get('/inicio', function () {
     return view('inicio');
 })->name('inicio');
 
-Route::get('/categorias', [CategoriaController::class, 'index'])
-    ->name('categorias.index');
+// CATEGORIAS
 
-Route::get('/categorias/crear', [CategoriaController::class, 'create'])
-    ->name('categorias.create');
+// Todos los usuarios autenticados pueden consultar.
+Route::middleware('auth')->get(
+    '/categorias',
+    [CategoriaController::class, 'index']
+)->name('categorias.index');
 
-Route::post('/categorias', [CategoriaController::class, 'store'])
-    ->name('categorias.store');
+// Solo el administrador puede administrar categorias.
+Route::middleware(['auth', 'rol:administrador'])->group(function () {
+    Route::get('/categorias/crear', [CategoriaController::class, 'create'])
+        ->name('categorias.create');
 
-Route::get('/categorias/{categoria}/editar', [CategoriaController::class, 'edit'])
-    ->name('categorias.edit');
+    Route::post('/categorias', [CategoriaController::class, 'store'])
+        ->name('categorias.store');
 
-Route::put('/categorias/{categoria}', [CategoriaController::class, 'update'])
-    ->name('categorias.update');
+    Route::get('/categorias/{categoria}/editar', [CategoriaController::class, 'edit'])
+        ->name('categorias.edit');
 
-Route::delete('/categorias/{categoria}', [CategoriaController::class, 'destroy'])
-    ->name('categorias.destroy');
+    Route::put('/categorias/{categoria}', [CategoriaController::class, 'update'])
+        ->name('categorias.update');
 
+    Route::delete('/categorias/{categoria}', [CategoriaController::class, 'destroy'])
+        ->name('categorias.destroy');
+});
 
- // Rutas de proveedores
+// PROVEEDORES
 
+// Administrador y operador pueden consultar proveedores.
 Route::middleware(['auth', 'rol:administrador,operador'])->group(function () {
     Route::get('/proveedores', [ProveedorController::class, 'index'])
         ->name('proveedores.index');
 });
 
+// Solo el administrador puede administrar proveedores.
 Route::middleware(['auth', 'rol:administrador'])->group(function () {
     Route::get('/proveedores/crear', [ProveedorController::class, 'create'])
         ->name('proveedores.create');
@@ -60,9 +70,9 @@ Route::middleware(['auth', 'rol:administrador'])->group(function () {
         ->name('proveedores.destroy');
 });
 
-// Rutas de usuarios
+// USUARIOS
 
-
+// Solo el administrador puede gestionar usuarios.
 Route::middleware(['auth', 'rol:administrador'])->group(function () {
     Route::get('/usuarios', [UsuarioController::class, 'index'])
         ->name('usuarios.index');
@@ -83,27 +93,37 @@ Route::middleware(['auth', 'rol:administrador'])->group(function () {
         ->name('usuarios.destroy');
 });
 
-
 require __DIR__ . '/auth.php';
 
-Route::get('/equipos', [EquipoController::class, 'index'])
-    ->name('equipos.index');
+// EQUIPOS
 
-Route::post('/equipos', [EquipoController::class, 'store'])
-    ->name('equipos.store');
+// Todos los usuarios autenticados pueden consultar.
+Route::middleware('auth')->get(
+    '/equipos',
+    [EquipoController::class, 'index']
+)->name('equipos.index');
 
-Route::get('/equipos/crear', [EquipoController::class, 'create'])
-    ->name('equipos.create');
+// Solo el administrador puede administrar equipos.
+Route::middleware(['auth', 'rol:administrador'])->group(function () {
+    Route::get('/equipos/crear', [EquipoController::class, 'create'])
+        ->name('equipos.create');
 
-Route::get('/equipos/{equipo}/editar', [EquipoController::class, 'edit'])
-    ->name('equipos.edit');
+    Route::post('/equipos', [EquipoController::class, 'store'])
+        ->name('equipos.store');
 
-Route::put('/equipos/{equipo}', [EquipoController::class, 'update'])
-    ->name('equipos.update');
+    Route::get('/equipos/{equipo}/editar', [EquipoController::class, 'edit'])
+        ->name('equipos.edit');
 
-Route::delete('/equipos/{equipo}', [EquipoController::class, 'destroy'])
-    ->name('equipos.destroy');
+    Route::put('/equipos/{equipo}', [EquipoController::class, 'update'])
+        ->name('equipos.update');
 
+    Route::delete('/equipos/{equipo}', [EquipoController::class, 'destroy'])
+        ->name('equipos.destroy');
+});
+
+// PRESTAMOS Y CALENDARIO
+
+// Todos los usuarios autenticados pueden consultar y solicitar prestamos.
 Route::middleware('auth')->group(function () {
     Route::get('/prestamos', [PrestamoController::class, 'index'])
         ->name('prestamos.index');
@@ -114,12 +134,19 @@ Route::middleware('auth')->group(function () {
     Route::post('/prestamos', [PrestamoController::class, 'store'])
         ->name('prestamos.store');
 
-    Route::patch('/prestamos/{prestamo}/devolver', [PrestamoController::class, 'devolver'])
-        ->name('prestamos.devolver');
-
     Route::get('/calendario', [CalendarioController::class, 'index'])
         ->name('calendario.index');
+});
 
+// Solo administradores y operadores pueden registrar devoluciones.
+Route::middleware(['auth', 'rol:administrador,operador'])->group(function () {
+    Route::patch('/prestamos/{prestamo}/devolver', [PrestamoController::class, 'devolver'])
+        ->name('prestamos.devolver');
+});
+
+// REPORTES EXCLUSIVOS DEL ADMINISTRADOR
+
+Route::middleware(['auth', 'rol:administrador'])->group(function () {
     Route::get('/reportes/equipos', [ReporteController::class, 'equiposMasUsados'])
         ->name('reportes.equipos');
 

@@ -64,6 +64,7 @@
                     <td>{{ $prestamo->estado }}</td>
                     <td>
                         @if ($prestamo->estado === 'activo')
+                        @if (in_array(auth()->user()->rol, ['administrador', 'operador'], true))
                         <form action="{{ route('prestamos.devolver', $prestamo->id) }}"
                             method="POST"
                             onsubmit="return confirm('¿Confirmar la devolución de este equipo?');">
@@ -75,6 +76,9 @@
                                 Registrar devolución
                             </button>
                         </form>
+                        @else
+                        —
+                        @endif
                         @else
                         Devuelto
                         @endif
