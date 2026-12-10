@@ -81,14 +81,14 @@ class ReporteController extends Controller
                 'Código',
                 'Equipo',
                 'Total de préstamos',
-            ], ';');
+            ], ',');
 
             foreach ($equipos as $equipo) {
                 fputcsv($archivo, [
                     $equipo->codigo,
                     $equipo->nombre,
                     $equipo->total_prestamos,
-                ], ';');
+                ], ',');
             }
 
             fclose($archivo);
@@ -168,5 +168,41 @@ class ReporteController extends Controller
             ->get();
 
         return view('reportes.reservas', compact('reservas', 'usuarios'));
+    }
+
+    public function exportarReservasCsv(Request $request)
+    {
+        $reservas = $this->consultarReservas($request)->get();
+
+        return response()->streamDownload(function () use ($reservas) {
+            $archivo = fopen('php://output', 'w');
+
+            // Permite reconocer correctamente los caracteres en Excel.
+            fwrite($archivo, "\xEF\xBB\xBF");
+
+            fputcsv($archivo, [
+                'Usuario',
+                'Código',
+                'Equipo',
+                'Fecha de inicio',
+                'Fecha de devolución prevista',
+                'Estado',
+            ], ',');
+
+            foreach ($reservas as $reserva) {
+                fputcsv($archivo, [
+                    $reserva->usuario,
+                    $reserva->codigo,
+                    $reserva->equipo,
+                    $reserva->fecha_inicio,
+                    $reserva->fecha_fin_prevista,
+                    $reserva->estado,
+                ], ',');
+            }
+
+            fclose($archivo);
+        }, 'reservas_por_usuario.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 }

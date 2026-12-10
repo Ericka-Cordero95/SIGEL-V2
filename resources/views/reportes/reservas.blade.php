@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dispositivos reservados por usuario - SIGEL</title>
+
     <link rel="stylesheet"
         href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 </head>
@@ -15,7 +16,7 @@
         <h1>Dispositivos reservados por usuario</h1>
 
         @if ($errors->any())
-        <div class="alert alert-danger">
+        <div class="alert alert-danger d-print-none">
             <ul class="mb-0">
                 @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
@@ -24,15 +25,19 @@
         </div>
         @endif
 
-        <form action="{{ route('reportes.reservas') }}" method="GET" class="mb-3">
+        <form action="{{ route('reportes.reservas') }}"
+            method="GET"
+            class="mb-3 d-print-none">
 
             <div class="form-row">
+
                 <div class="form-group col-md-4">
                     <label for="usuario_id">Usuario</label>
 
                     <select name="usuario_id"
                         id="usuario_id"
                         class="form-control">
+
                         <option value="">Todos los usuarios</option>
 
                         @foreach ($usuarios as $usuario)
@@ -63,9 +68,11 @@
                         class="form-control"
                         value="{{ request('fecha_fin') }}">
                 </div>
+
             </div>
 
-            <button type="submit" class="btn btn-outline-secondary">
+            <button type="submit"
+                class="btn btn-outline-secondary">
                 Filtrar
             </button>
 
@@ -74,11 +81,30 @@
                 Limpiar filtros
             </a>
 
+            <a href="{{ route('reportes.reservas.csv', request()->only(['usuario_id', 'fecha_inicio', 'fecha_fin'])) }}"
+                class="btn btn-outline-secondary">
+                Exportar CSV
+            </a>
+
+            <button type="button"
+                class="btn btn-outline-secondary"
+                onclick="window.print()">
+                Imprimir
+            </button>
+
             <a href="{{ route('inicio') }}"
                 class="btn btn-outline-secondary">
                 Volver al inicio
             </a>
+
         </form>
+
+        @if (request('usuario_id'))
+        <p>
+            Usuario:
+            {{ $usuarios->firstWhere('id', (int) request('usuario_id'))?->name ?? 'No encontrado' }}
+        </p>
+        @endif
 
         @if (request('fecha_inicio') && request('fecha_fin'))
         <p>
@@ -121,7 +147,7 @@
             </table>
         </div>
 
-        <div class="mt-3">
+        <div class="mt-3 d-print-none">
             {{ $reservas->links('pagination::bootstrap-4') }}
         </div>
 

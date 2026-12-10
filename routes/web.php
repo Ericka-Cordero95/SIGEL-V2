@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -7,7 +6,6 @@ use App\Http\Controllers\EquipoController;
 use App\Http\Controllers\PrestamoController;
 use App\Http\Controllers\CalendarioController;
 use App\Http\Controllers\ReporteController;
-
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -79,4 +77,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/reportes/reservas', [ReporteController::class, 'reservasPorUsuario'])
         ->name('reportes.reservas');
+
+    Route::get('/reportes/reservas/csv', [ReporteController::class, 'exportarReservasCsv'])
+        ->name('reportes.reservas.csv');
 });
