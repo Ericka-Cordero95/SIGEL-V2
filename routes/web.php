@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\ProveedorController;
+use App\Http\Controllers\UsuarioController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -24,3 +26,52 @@ Route::put('/categorias/{categoria}', [CategoriaController::class, 'update'])
 
 Route::delete('/categorias/{categoria}', [CategoriaController::class, 'destroy'])
     ->name('categorias.destroy');
+
+
+ // Rutas de proveedores
+
+Route::middleware(['auth', 'rol:administrador,operador'])->group(function () {
+    Route::get('/proveedores', [ProveedorController::class, 'index'])
+        ->name('proveedores.index');
+});
+
+Route::middleware(['auth', 'rol:administrador'])->group(function () {
+    Route::get('/proveedores/crear', [ProveedorController::class, 'create'])
+        ->name('proveedores.create');
+
+    Route::post('/proveedores', [ProveedorController::class, 'store'])
+        ->name('proveedores.store');
+
+    Route::get('/proveedores/{proveedor}/editar', [ProveedorController::class, 'edit'])
+        ->name('proveedores.edit');
+
+    Route::put('/proveedores/{proveedor}', [ProveedorController::class, 'update'])
+        ->name('proveedores.update');
+
+    Route::delete('/proveedores/{proveedor}', [ProveedorController::class, 'destroy'])
+        ->name('proveedores.destroy');
+});
+
+// Rutas de usuarios
+
+
+Route::middleware(['auth', 'rol:administrador'])->group(function () {
+    Route::get('/usuarios', [UsuarioController::class, 'index'])
+        ->name('usuarios.index');
+
+    Route::get('/usuarios/crear', [UsuarioController::class, 'create'])
+        ->name('usuarios.create');
+
+    Route::post('/usuarios', [UsuarioController::class, 'store'])
+        ->name('usuarios.store');
+
+    Route::get('/usuarios/{usuario}/editar', [UsuarioController::class, 'edit'])
+        ->name('usuarios.edit');
+
+    Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])
+        ->name('usuarios.update');
+
+    Route::delete('/usuarios/{usuario}', [UsuarioController::class, 'destroy'])
+        ->name('usuarios.destroy');
+});
+
