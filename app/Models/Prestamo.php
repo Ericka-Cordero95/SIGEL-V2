@@ -30,6 +30,6 @@ class Prestamo extends Model
 
     public function equipo()
     {
-        return $this->belongsTo(Equipo::class, 'equipo_id');
+        return $this->belongsTo(Equipo::class, 'equipo_id')->withTrashed();
     }
 }

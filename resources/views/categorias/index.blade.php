@@ -26,10 +26,12 @@
         @endif
 
         <div class="mb-3">
+            @if (auth()->user()->rol === 'administrador')
             <a href="{{ route('categorias.create') }}"
                 class="btn btn-outline-secondary">
                 Registrar categoría
             </a>
+            @endif
 
             <a href="{{ route('inicio') }}"
                 class="btn btn-outline-secondary">
@@ -55,6 +57,7 @@
                         <td>{{ $categoria->nombre }}</td>
                         <td>{{ $categoria->dias_max_prestamo }}</td>
                         <td>
+                            @if (auth()->user()->rol === 'administrador')
                             <div class="d-flex align-items-center">
                                 <a href="{{ route('categorias.edit', $categoria->id) }}"
                                     class="btn btn-outline-secondary btn-sm mr-2">
@@ -73,6 +76,9 @@
                                     </button>
                                 </form>
                             </div>
+                            @else
+                            —
+                            @endif
                         </td>
                     </tr>
                     @empty

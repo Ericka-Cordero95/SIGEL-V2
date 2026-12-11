@@ -17,10 +17,12 @@
     @endif
 
     <div class="mb-3">
+        @if (auth()->user()->rol === 'administrador')
         <a href="{{ route('equipos.create') }}"
             class="btn btn-outline-secondary">
             Registrar equipo
         </a>
+        @endif
 
         <a href="{{ route('inicio') }}"
             class="btn btn-outline-secondary">
@@ -46,9 +48,10 @@
                 <td>{{ $equipo->id }}</td>
                 <td>{{ $equipo->codigo }}</td>
                 <td>{{ $equipo->nombre }}</td>
-                <td>{{ $equipo->categoria->nombre }}</td>
+                <td>{{ $equipo->categoria?->nombre ?? 'Categoría no disponible' }}</td>
                 <td>{{ $equipo->estado }}</td>
                 <td>
+                    @if (auth()->user()->rol === 'administrador')
                     <a href="{{ route('equipos.edit', $equipo->id) }}"
                         class="btn btn-outline-secondary btn-sm">
                         Editar
@@ -66,6 +69,9 @@
                             Eliminar
                         </button>
                     </form>
+                    @else
+                    —
+                    @endif
                 </td>
             </tr>
             @empty

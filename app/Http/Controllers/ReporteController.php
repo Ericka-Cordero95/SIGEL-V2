@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\DB;
 
 class ReporteController extends Controller
 {
-
     // PRIMER REPORTE: EQUIPOS DE MAYOR USO
 
     private function consultarEquipos(Request $request)
@@ -69,9 +68,9 @@ class ReporteController extends Controller
 
     public function exportarEquiposCsv(Request $request)
     {
-        $equipos = $this->consultarEquipos($request)->get();
+        $consulta = $this->consultarEquipos($request);
 
-        return response()->streamDownload(function () use ($equipos) {
+        return response()->streamDownload(function () use ($consulta) {
             $archivo = fopen('php://output', 'w');
 
             // Facilita que Excel reconozca las tildes y la ñ.
@@ -83,7 +82,7 @@ class ReporteController extends Controller
                 'Total de préstamos',
             ], ',');
 
-            foreach ($equipos as $equipo) {
+            foreach ($consulta->cursor() as $equipo) {
                 fputcsv($archivo, [
                     $equipo->codigo,
                     $equipo->nombre,
@@ -172,9 +171,9 @@ class ReporteController extends Controller
 
     public function exportarReservasCsv(Request $request)
     {
-        $reservas = $this->consultarReservas($request)->get();
+        $consulta = $this->consultarReservas($request);
 
-        return response()->streamDownload(function () use ($reservas) {
+        return response()->streamDownload(function () use ($consulta) {
             $archivo = fopen('php://output', 'w');
 
             // Permite reconocer correctamente los caracteres en Excel.
@@ -189,7 +188,7 @@ class ReporteController extends Controller
                 'Estado',
             ], ',');
 
-            foreach ($reservas as $reserva) {
+            foreach ($consulta->cursor() as $reserva) {
                 fputcsv($archivo, [
                     $reserva->usuario,
                     $reserva->codigo,
