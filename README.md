@@ -1,21 +1,17 @@
-# SIGEL v2
 
-Sistema de Gestión de Préstamos de Equipos de Laboratorio.
+# SIGEL V2
 
-Proyecto desarrollado con Laravel para organizar el inventario y la gestión de préstamos de equipos de laboratorio.
+**Sistema de Gestión de Préstamos de Equipos de Laboratorio**
 
-## Estado actual
+Proyecto desarrollado con Laravel para administrar equipos de laboratorio, usuarios, categorías, proveedores y préstamos.
 
-La preparación inicial incluye:
+## Descripción del proyecto
 
-- Proyecto base de Laravel instalado.
-- Repositorio compartido en GitHub.
-- Conexión local a MySQL/MariaDB mediante XAMPP.
-- Migraciones iniciales ejecutadas en la base de datos `sigel_v2`.
-- Página de bienvenida funcionando.
-- Dos pruebas de ejemplo de Laravel ejecutadas correctamente.
+SIGEL V2 es una aplicación web que permite administrar los equipos de laboratorio y controlar las solicitudes, entregas y devoluciones de préstamos.
 
-Los módulos propios de SIGEL todavía están pendientes de implementación. Las pruebas actuales corresponden a la plantilla del framework.
+El sistema utiliza Laravel y el patrón de arquitectura MVC (Modelo-Vista-Controlador), MariaDB para el almacenamiento de datos y Blade con Bootstrap para las interfaces.
+
+Esta segunda versión continúa el trabajo realizado en SIGEL 1 e incorpora mejoras en la administración, validación de préstamos, disponibilidad de equipos, reportes y auditoría de operaciones.
 
 ## Integrantes
 
@@ -24,24 +20,174 @@ Los módulos propios de SIGEL todavía están pendientes de implementación. Las
 
 ## Herramientas utilizadas
 
-Versiones comprobadas durante la preparación del entorno de Ericka:
-
 | Herramienta | Versión |
 | --- | --- |
 | PHP | 8.2.12 |
 | Composer | 2.11.3 |
 | Git | 2.56.0 |
 | Laravel | 12.75.0 |
+| MariaDB | 10.4.32 |
+| XAMPP | Entorno local |
+| Visual Studio Code | Editor de código |
 
-Se utiliza XAMPP para el servicio de MySQL/MariaDB y phpMyAdmin.
+Las versiones corresponden al entorno utilizado durante el desarrollo.
 
-El archivo `composer.lock` registra las versiones de las dependencias. Después de clonar el repositorio se ejecuta `composer install` para instalar esas versiones.
+## Funcionalidades implementadas
+
+### Inicio de sesión y roles
+
+El sistema permite iniciar y cerrar sesión.
+
+Se utilizan tres roles principales:
+
+- **Administrador:** administra las funciones del sistema según los permisos establecidos.
+- **Operador:** participa en la gestión de equipos y préstamos según sus permisos.
+- **Profesor:** accede a las opciones autorizadas para su rol.
+
+El acceso a las funcionalidades se controla mediante validaciones de permisos.
+
+### Gestión de categorías
+
+El sistema permite:
+
+- Registrar categorías.
+- Consultar categorías.
+- Editar categorías.
+- Eliminar categorías según las restricciones del sistema.
+- Buscar categorías.
+- Consultar registros mediante paginación.
+- Configurar límites de duración de préstamos por categoría.
+
+### Gestión de equipos
+
+El sistema permite:
+
+- Registrar equipos.
+- Consultar equipos.
+- Editar equipos.
+- Eliminar equipos según las restricciones del sistema.
+- Asociar equipos con categorías.
+- Buscar equipos por código o nombre.
+- Consultar registros mediante paginación.
+
+### Gestión de proveedores
+
+Permite registrar, consultar, editar y eliminar proveedores, de acuerdo con los permisos configurados.
+
+### Gestión de usuarios
+
+Permite administrar los usuarios y sus roles, según los permisos establecidos en el sistema.
+
+### Auditoría de operaciones
+
+El sistema cuenta con un mecanismo de auditoría implementado mediante observadores de Laravel.
+
+Actualmente registra las siguientes operaciones sobre usuarios y proveedores:
+
+- Creación de registros.
+- Actualización de registros.
+- Eliminación de registros.
+
+Cada registro de auditoría almacena:
+
+- Usuario responsable, cuando existe una sesión autenticada.
+- Acción realizada.
+- Modelo afectado.
+- Identificador del registro.
+- Datos anteriores, cuando corresponda.
+- Datos nuevos, cuando corresponda.
+- Fecha y hora del registro.
+
+El observador excluye los campos `password`, `remember_token` y `password_confirmation` para evitar almacenar contraseñas y tokens en los registros de auditoría.
+
+La auditoría cuenta con ocho pruebas automatizadas aprobadas y un total de 22 verificaciones.
+
+### Gestión de préstamos
+
+SIGEL V2 permite registrar préstamos que incluyan uno o varios equipos.
+
+Los préstamos utilizan los siguientes estados:
+
+1. `solicitado`
+2. `aprobado`
+3. `entregado`
+4. `devuelto`
+5. `cancelado`
+
+El sistema permite realizar las transiciones correspondientes entre estos estados.
+
+La relación entre préstamos y equipos se administra mediante la tabla `prestamo_equipos`, permitiendo asociar varios equipos a una misma solicitud.
+
+También se comprueba la disponibilidad de cada equipo para evitar préstamos con fechas superpuestas.
+
+### Validación de duración máxima
+
+El sistema verifica que la duración solicitada cumpla dos restricciones:
+
+- El límite general establecido en la configuración del sistema.
+- El límite particular establecido para la categoría de cada equipo.
+
+Se utiliza el menor de ambos valores como duración máxima permitida.
+
+Cuando una solicitud incluye varios equipos, la validación se realiza para cada uno de ellos.
+
+Si la duración supera el límite permitido para alguno de los equipos, el sistema rechaza la solicitud.
+
+### Calendario de disponibilidad
+
+El sistema dispone de un calendario semanal para consultar la disponibilidad de los equipos.
+
+El calendario permite:
+
+- Consultar equipos y fechas.
+- Avanzar o retroceder entre semanas.
+- Filtrar por equipo.
+- Identificar los días ocupados y disponibles según los préstamos registrados.
+
+### Reportes
+
+El sistema incluye dos reportes principales:
+
+**Equipos de mayor uso**
+
+Muestra los equipos y la cantidad de préstamos registrados para cada uno.
+
+Permite consultar resultados, aplicar filtros por fechas, imprimir y exportar información en formato CSV.
+
+**Dispositivos reservados por usuario**
+
+Muestra información sobre los usuarios, equipos, fechas y estados de los préstamos.
+
+Contempla las solicitudes que incluyen varios equipos, mostrando los equipos asociados a cada préstamo.
+
+Incluye opciones para consultar, filtrar, imprimir y exportar resultados en formato CSV.
+
+### Otras validaciones
+
+Entre las validaciones implementadas se encuentran:
+
+- Comprobación de disponibilidad de equipos.
+- Prevención de solicitudes con fechas superpuestas.
+- Validación de duración máxima de préstamos.
+- Validaciones relacionadas con los correos electrónicos de los usuarios.
+- Control de acceso según el rol.
+- Validación de datos obligatorios en los formularios.
 
 ## Instalación local en Windows
 
-### 1. Descargar el proyecto
+### 1. Requisitos previos
 
-Desde PowerShell:
+Se necesita tener instalados:
+
+- PHP.
+- Composer.
+- Git.
+- XAMPP con MariaDB.
+- Un navegador web.
+
+### 2. Descargar el proyecto
+
+Abrir PowerShell y ejecutar:
 
 ```powershell
 cd C:\xampp\htdocs
@@ -50,19 +196,17 @@ cd SIGEL-V2
 composer install
 ```
 
-Estos pasos corresponden a una instalación nueva. Si el repositorio ya está descargado, se trabaja en la carpeta existente.
+Si el proyecto ya está descargado, únicamente se debe abrir su carpeta y ejecutar `composer install` cuando sea necesario.
 
-### 2. Crear la configuración local
+### 3. Configurar el archivo .env
 
-Copiar el archivo de ejemplo:
+Si todavía no existe un archivo `.env`, crear una copia del archivo de ejemplo:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Este comando se utiliza únicamente cuando todavía no existe un archivo `.env`.
-
-Editar las propiedades correspondientes dentro de `.env`:
+Configurar los siguientes valores según el entorno local:
 
 ```dotenv
 APP_NAME=SIGEL
@@ -78,19 +222,23 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Las credenciales indicadas corresponden a una instalación local de XAMPP con el usuario `root` sin contraseña. Cada integrante debe ajustarlas a su computadora.
+El usuario y la contraseña de la base de datos deben ajustarse a la configuración local de MariaDB.
 
-Generar la clave de la aplicación para la instalación nueva:
+Generar la clave de Laravel:
 
 ```powershell
 php artisan key:generate
 ```
 
-### 3. Crear la base de datos
+### 4. Preparar la base de datos
 
-Iniciar Apache y MySQL desde el panel de XAMPP.
+Abrir XAMPP e iniciar MySQL.
 
-Abrir http://localhost/phpmyadmin/ y ejecutar en la pestaña SQL:
+Ingresar a:
+
+http://localhost/phpmyadmin/
+
+Crear la base de datos mediante la siguiente instrucción SQL:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS sigel_v2
@@ -98,11 +246,11 @@ CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
 ```
 
-No se importa el esquema SQL de SIGEL 1. La estructura de esta versión se administra mediante migraciones de Laravel.
+La estructura de las tablas se administra mediante las migraciones de Laravel.
 
-### 4. Ejecutar las migraciones
+### 5. Ejecutar las migraciones
 
-Desde la carpeta del proyecto:
+Desde la carpeta del proyecto ejecutar:
 
 ```powershell
 php artisan config:clear
@@ -110,117 +258,194 @@ php artisan migrate
 php artisan migrate:status
 ```
 
-Las migraciones ejecutadas deben aparecer con el estado `Ran`.
+El comando `migrate:status` permite comprobar las migraciones ejecutadas.
 
-La configuración inicial crea las siguientes tablas:
+Entre las tablas utilizadas se encuentran:
 
-- `migrations`
 - `users`
-- `password_reset_tokens`
-- `sessions`
-- `cache`
-- `cache_locks`
-- `jobs`
-- `job_batches`
-- `failed_jobs`
+- `categorias`
+- `equipos`
+- `proveedores`
+- `prestamos`
+- `prestamo_equipos`
+- `configuracion`
+- `auditorias`
+- `migrations`
 
-### 5. Ejecutar la aplicación
+Laravel también utiliza tablas para caché, trabajos en cola y otros servicios internos.
 
-Mantener MySQL iniciado y ejecutar:
+**Importante:** en una base de datos con información existente no se deben ejecutar comandos como `migrate:fresh` o `migrate:reset` sin contar con un respaldo y comprender sus consecuencias.
+
+### 6. Iniciar la aplicación
+
+Con MySQL funcionando en XAMPP, ejecutar:
 
 ```powershell
 php artisan serve
 ```
 
-Abrir http://127.0.0.1:8000.
+Abrir en el navegador:
 
-La terminal debe permanecer abierta mientras se utiliza la aplicación. Para detener el servidor, presionar `Ctrl + C`.
+http://127.0.0.1:8000
 
-## Comprobaciones
+La terminal debe permanecer abierta mientras se utiliza el servidor de Laravel.
 
-Ejecutar las pruebas de la plantilla:
+Para detenerlo se puede utilizar `Ctrl + C`.
 
-```powershell
-php artisan test
+## Uso básico del sistema
+
+1. Iniciar sesión con un usuario registrado.
+2. Acceder a las opciones disponibles según el rol.
+3. Administrar categorías, equipos, usuarios o proveedores, según los permisos.
+4. Consultar la disponibilidad de equipos.
+5. Registrar solicitudes de préstamos con uno o varios equipos.
+6. Aprobar solicitudes cuando corresponda.
+7. Registrar la entrega de equipos.
+8. Registrar devoluciones o cancelaciones.
+9. Consultar el calendario.
+10. Consultar, filtrar, imprimir o exportar reportes.
+
+## Pruebas realizadas
+
+Durante el desarrollo se realizaron pruebas manuales y automatizadas para comprobar diferentes funcionalidades.
+
+### Pruebas manuales
+
+Se verificaron:
+
+- Registro y consulta de equipos y categorías.
+- Búsqueda y paginación de equipos.
+- Registro de préstamos con varios equipos.
+- Aprobación de préstamos.
+- Registro de entregas.
+- Registro de devoluciones.
+- Cancelación de préstamos.
+- Rechazo de solicitudes con fechas superpuestas.
+- Disponibilidad de equipos después de su devolución o cancelación.
+- Rechazo de préstamos que superan la duración máxima de su categoría.
+- Visualización semanal de disponibilidad en el calendario.
+- Visualización de préstamos múltiples en los reportes.
+- Aplicación de filtros por fechas en el reporte de equipos de mayor uso.
+- Descarga y apertura en Excel del reporte CSV de equipos de mayor uso.
+- Comprobación de migraciones y conexión con MariaDB.
+
+### Pruebas automatizadas de auditoría
+
+Se ejecutaron las pruebas del archivo:
+
+`tests/Feature/AuditoriaTest.php`
+
+Las pruebas verificaron:
+
+1. Registro de creación de usuarios.
+2. Registro de actualización de usuarios.
+3. Registro de eliminación de usuarios.
+4. Registro de creación de proveedores.
+5. Registro de actualización de proveedores.
+6. Registro de eliminación de proveedores.
+7. Exclusión de contraseñas y tokens.
+8. Identificación del usuario responsable.
+
+El resultado fue:
+
+```text
+Tests: 8 passed (22 assertions)
+Duration: 2.40s
 ```
 
-Consultar el estado de las migraciones:
+Estas pruebas se ejecutaron con SQLite en memoria para evitar modificar los datos de la base de datos principal.
+
+También se adaptó la migración de préstamos múltiples para omitir las instrucciones SQL específicas de MariaDB durante la ejecución de pruebas con SQLite.
+
+## Comandos de comprobación
+
+### Consultar las rutas
+
+```powershell
+php artisan route:list --except-vendor
+```
+
+### Consultar las migraciones
 
 ```powershell
 php artisan migrate:status
 ```
 
-Comprobar la conexión seleccionada y el nombre de la base de datos:
+### Ejecutar las pruebas de auditoría
 
 ```powershell
-php artisan tinker --execute="dump(config('database.default')); dump(DB::connection()->getDatabaseName());"
+php artisan test --filter=AuditoriaTest
 ```
 
-Con la configuración local indicada, los valores esperados son `mysql` y `sigel_v2`.
+### Ejecutar todas las pruebas disponibles
+
+```powershell
+php artisan test
+```
+
+### Revisar la sintaxis de un archivo PHP
+
+```powershell
+php -l routes/web.php
+```
 
 ## Estructura del proyecto
 
-| Ubicación | Contenido |
+| Carpeta o archivo | Descripción |
 | --- | --- |
-| `app/` | Modelos, controladores y lógica de la aplicación. |
-| `bootstrap/` | Inicialización de Laravel. |
-| `config/` | Archivos de configuración. |
-| `database/` | Migraciones, fábricas y datos iniciales. |
-| `public/` | Punto de entrada web y archivos públicos. |
-| `resources/` | Vistas y archivos fuente de estilos y JavaScript. |
-| `routes/` | Definición de rutas. |
-| `storage/` | Registros, caché y archivos generados. |
+| `app/Http/Controllers/` | Controladores del sistema. |
+| `app/Models/` | Modelos y relaciones con la base de datos. |
+| `app/Observers/` | Observadores de auditoría. |
+| `app/Services/` | Servicios de validación. |
+| `app/Providers/` | Registro de servicios y observadores. |
+| `app/Http/Middleware/` | Validaciones de acceso y permisos. |
+| `database/migrations/` | Estructura y modificaciones de las tablas. |
+| `database/seeders/` | Datos iniciales del sistema. |
+| `resources/views/` | Interfaces desarrolladas con Blade. |
+| `routes/` | Definición de rutas del sistema. |
+| `config/` | Configuración de Laravel. |
+| `public/` | Archivos públicos y punto de entrada web. |
+| `storage/` | Archivos y registros generados por la aplicación. |
 | `tests/` | Pruebas automatizadas. |
-| `vendor/` | Dependencias instaladas por Composer. |
-| `.env.example` | Plantilla de configuración compartida. |
-| `composer.json` | Declaración de dependencias PHP. |
-| `composer.lock` | Versiones registradas de las dependencias. |
+| `.env.example` | Ejemplo de configuración local. |
+| `composer.json` | Dependencias del proyecto. |
+| `composer.lock` | Versiones de dependencias registradas. |
 | `artisan` | Herramienta de comandos de Laravel. |
 
-Los nombres de carpetas, archivos y comandos se conservan como los genera Laravel.
+## Trabajo en equipo y control de versiones
 
-## Trabajo compartido
+El desarrollo se realizó mediante Git y GitHub.
 
-Repositorio oficial:
+Repositorio del proyecto:
 
 https://github.com/Ericka-Cordero95/SIGEL-V2
 
-Cada integrante mantiene su propia configuración `.env` y su propia base de datos local.
+Cada integrante trabajó en una rama para organizar sus modificaciones.
 
-Antes de comenzar una tarea, con los cambios locales guardados, actualizar el repositorio:
+Se utilizaron commits para registrar avances y posteriormente se integraron los cambios de ambas ramas.
 
-```powershell
-git pull --ff-only origin main
-```
+La integración incorporó el mecanismo de auditoría desarrollado por Ericka y las funcionalidades de préstamos, calendario y reportes desarrolladas en la rama de Erick.
 
-Después de recibir cambios en las dependencias o migraciones:
-
-```powershell
-composer install
-php artisan migrate
-```
-
-Los cambios se registran mediante commits con mensajes descriptivos.
+Después de la integración se verificaron las pruebas automatizadas de auditoría y se corrigió una incompatibilidad de la migración de préstamos con SQLite.
 
 ## Archivos locales
 
-No se incluyen en Git:
+Los siguientes archivos y carpetas no deben subirse al repositorio:
 
 - `.env`
 - `vendor/`
 - `node_modules/`
-- Registros y otros archivos temporales ignorados por el proyecto.
+- Archivos temporales y registros locales.
+- Respaldos personales de bases de datos.
 
-El archivo `.env.example` se comparte sin contraseñas reales y con `APP_KEY` vacío. Cada instalación genera su propia clave en `.env`.
+El archivo `.env.example` se utiliza como referencia para configurar el sistema en otra computadora.
 
-## Referencias de SIGEL 1
+## Consideraciones finales
 
-Las versiones anteriores se conservan fuera del repositorio oficial:
+SIGEL V2 permite administrar información relacionada con equipos de laboratorio y controlar distintas etapas de sus préstamos.
 
-| Carpeta local | Uso |
-| --- | --- |
-| `C:\xampp\htdocs\SIGEL-LAB\SIGEL1-Ericka` | Referencia de la primera versión de Ericka. |
-| `C:\xampp\htdocs\SIGEL-LAB\SIGEL1-Erick` | Referencia de la primera versión de Erick. |
-| `C:\xampp\htdocs\SIGEL-V2` | Proyecto oficial desarrollado con Laravel. |
+El sistema incluye gestión de usuarios, roles, categorías, equipos y proveedores, así como préstamos múltiples, validación de duración máxima, calendario, reportes y auditoría de operaciones.
 
-Las copias anteriores sirven como consulta. Su código no se incorpora directamente a la plantilla nueva.
+Se integraron los cambios disponibles de ambos integrantes y se verificaron las ocho pruebas automatizadas de auditoría.
+
+Antes de la entrega final corresponde revisar los requisitos del enunciado, confirmar los permisos de cada rol y realizar una comprobación general de la aplicación.
