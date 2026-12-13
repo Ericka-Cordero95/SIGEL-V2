@@ -36,60 +36,75 @@ return new class extends Migration
             ]);
         }
 
-        // Ampliar temporalmente los estados para migrar los datos.
-        DB::statement("
-            ALTER TABLE prestamos
-            MODIFY estado ENUM(
-                'activo',
-                'solicitado',
-                'aprobado',
-                'entregado',
-                'devuelto',
-                'cancelado'
-            ) NOT NULL DEFAULT 'solicitado'
-        ");
+        // MariaDB permite modificar ENUM mediante ALTER TABLE.
+        // SQLite no admite esta instrucción.
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("
+                ALTER TABLE prestamos
+                MODIFY estado ENUM(
+                    'activo',
+                    'solicitado',
+                    'aprobado',
+                    'entregado',
+                    'devuelto',
+                    'cancelado'
+                ) NOT NULL DEFAULT 'solicitado'
+            ");
+        }
 
         // Los préstamos activos existentes se consideran entregados.
         DB::table('prestamos')
             ->where('estado', 'activo')
             ->update(['estado' => 'entregado']);
 
-        // Dejar únicamente los cinco estados requeridos.
-        DB::statement("
-            ALTER TABLE prestamos
-            MODIFY estado ENUM(
-                'solicitado',
-                'aprobado',
-                'entregado',
-                'devuelto',
-                'cancelado'
-            ) NOT NULL DEFAULT 'solicitado'
-        ");
+        // Dejar únicamente los cinco estados requeridos en MariaDB.
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("
+                ALTER TABLE prestamos
+                MODIFY estado ENUM(
+                    'solicitado',
+                    'aprobado',
+                    'entregado',
+                    'devuelto',
+                    'cancelado'
+                ) NOT NULL DEFAULT 'solicitado'
+            ");
+        }
     }
 
     public function down(): void
     {
-        DB::statement("
-            ALTER TABLE prestamos
-            MODIFY estado ENUM(
-                'activo',
+        // Restaurar los estados anteriores en MariaDB.
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("
+                ALTER TABLE prestamos
+                MODIFY estado ENUM(
+                    'activo',
+                    'solicitado',
+                    'aprobado',
+                    'entregado',
+                    'devuelto',
+                    'cancelado'
+                ) NOT NULL DEFAULT 'activo'
+            ");
+        }
+
+        DB::table('prestamos')
+            ->whereIn('estado', [
                 'solicitado',
                 'aprobado',
                 'entregado',
-                'devuelto',
                 'cancelado'
-            ) NOT NULL DEFAULT 'activo'
-        ");
-
-        DB::table('prestamos')
-            ->whereIn('estado', ['solicitado', 'aprobado', 'entregado', 'cancelado'])
+            ])
             ->update(['estado' => 'activo']);
 
-        DB::statement("
-            ALTER TABLE prestamos
-            MODIFY estado ENUM('activo', 'devuelto')
-            NOT NULL DEFAULT 'activo'
-        ");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("
+                ALTER TABLE prestamos
+                MODIFY estado ENUM('activo', 'devuelto')
+                NOT NULL DEFAULT 'activo'
+            ");
+        }
 
         Schema::dropIfExists('prestamo_equipos');
     }
