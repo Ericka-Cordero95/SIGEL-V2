@@ -40,10 +40,14 @@ class CalendarioController extends Controller
             ->orderBy('nombre')
             ->get();
 
-        // Préstamos activos que coinciden con la semana.
-        $prestamos = Prestamo::where('estado', 'activo')
-            ->whereDate('fecha_inicio', '<=', $fin->toDateString())
+        // Cargar todos los equipos asociados a cada préstamo.
+        $prestamos = Prestamo::whereIn('estado', [
+            'solicitado',
+            'aprobado',
+            'entregado'
+        ])->whereDate('fecha_inicio', '<=', $fin->toDateString())
             ->whereDate('fecha_fin_prevista', '>=', $inicio->toDateString())
+            ->with('equipos')
             ->get();
 
         $ocupacion = [];
@@ -54,7 +58,7 @@ class CalendarioController extends Controller
 
                 $ocupado = $prestamos->contains(
                     function ($prestamo) use ($equipo, $fecha) {
-                        return $prestamo->equipo_id == $equipo->id
+                        return $prestamo->equipos->contains('id', $equipo->id)
                             && $prestamo->fecha_inicio->toDateString() <= $fecha
                             && $prestamo->fecha_fin_prevista->toDateString() >= $fecha;
                     }

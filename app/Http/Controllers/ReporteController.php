@@ -23,7 +23,8 @@ class ReporteController extends Controller
         ]);
 
         $consulta = DB::table('prestamos')
-            ->join('equipos', 'prestamos.equipo_id', '=', 'equipos.id')
+            ->join('prestamo_equipos', 'prestamos.id', '=', 'prestamo_equipos.prestamo_id')
+            ->join('equipos', 'prestamo_equipos.equipo_id', '=', 'equipos.id')
             ->select(
                 'equipos.id',
                 'equipos.codigo',
@@ -116,7 +117,8 @@ class ReporteController extends Controller
 
         $consulta = DB::table('prestamos')
             ->join('users', 'prestamos.usuario_id', '=', 'users.id')
-            ->join('equipos', 'prestamos.equipo_id', '=', 'equipos.id')
+            ->join('prestamo_equipos', 'prestamos.id', '=', 'prestamo_equipos.prestamo_id')
+            ->join('equipos', 'prestamo_equipos.equipo_id', '=', 'equipos.id')
             ->select(
                 'prestamos.id',
                 'users.name as usuario',

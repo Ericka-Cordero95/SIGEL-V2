@@ -30,6 +30,26 @@
         </a>
     </div>
 
+    <form method="GET" action="{{ route('equipos.index') }}" class="mb-3">
+        <div class="form-inline">
+            <input
+                type="text"
+                name="buscar"
+                class="form-control mr-2"
+                placeholder="Buscar por código o nombre"
+                value="{{ $busqueda }}">
+
+            <button type="submit" class="btn btn-primary mr-2">
+                Buscar
+            </button>
+
+            <a href="{{ route('equipos.index') }}"
+                class="btn btn-outline-secondary">
+                Limpiar
+            </a>
+        </div>
+    </form>
+
     <table border="1" cellpadding="8">
         <thead>
             <tr>
@@ -81,6 +101,9 @@
             @endforelse
         </tbody>
     </table>
+    <div class="mt-3">
+        {{ $equipos->links() }}
+    </div>
 </body>
 
 </html>

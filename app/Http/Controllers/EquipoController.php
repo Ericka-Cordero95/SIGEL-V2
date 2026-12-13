@@ -8,10 +8,25 @@ use App\Models\Categoria;
 
 class EquipoController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $equipos = Equipo::with('categoria')->orderBy('nombre')->get();
-        return view('equipos.index', compact('equipos'));
+        $busqueda = trim($request->input('buscar', ''));
+
+        $consulta = Equipo::with('categoria');
+
+        if ($busqueda !== '') {
+            $consulta->where(function ($query) use ($busqueda) {
+                $query->where('codigo', 'like', "%{$busqueda}%")
+                    ->orWhere('nombre', 'like', "%{$busqueda}%");
+            });
+        }
+
+        $equipos = $consulta
+            ->orderBy('nombre')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('equipos.index', compact('equipos', 'busqueda'));
     }
 
     public function create()

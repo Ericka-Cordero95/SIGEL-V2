@@ -32,4 +32,14 @@ class Prestamo extends Model
     {
         return $this->belongsTo(Equipo::class, 'equipo_id')->withTrashed();
     }
+
+    public function equipos()
+    {
+        return $this->belongsToMany(
+            Equipo::class,
+            'prestamo_equipos',
+            'prestamo_id',
+            'equipo_id'
+        );
+    }
 }

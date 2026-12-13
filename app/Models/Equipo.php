@@ -32,4 +32,14 @@ class Equipo extends Model
     {
         return $this->belongsTo(Categoria::class, 'categoria_id');
     }
+
+    public function prestamos()
+    {
+        return $this->belongsToMany(
+            Prestamo::class,
+            'prestamo_equipos',
+            'equipo_id',
+            'prestamo_id'
+        );
+    }
 }

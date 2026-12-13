@@ -7,11 +7,22 @@ use Illuminate\Http\Request;
 
 class CategoriaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $categorias = Categoria::orderBy('nombre')->get();
+        $busqueda = trim($request->input('buscar', ''));
 
-        return view('categorias.index', compact('categorias'));
+        $consulta = Categoria::query();
+
+        if ($busqueda !== '') {
+            $consulta->where('nombre', 'like', "%{$busqueda}%");
+        }
+
+        $categorias = $consulta
+            ->orderBy('nombre')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('categorias.index', compact('categorias', 'busqueda'));
     }
 
     public function create()

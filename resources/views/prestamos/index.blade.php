@@ -45,7 +45,7 @@
                 <tr>
                     <th>ID</th>
                     <th>Usuario</th>
-                    <th>Equipo</th>
+                    <th>Equipos</th>
                     <th>Fecha de inicio</th>
                     <th>Devolución prevista</th>
                     <th>Estado</th>
@@ -58,29 +58,53 @@
                 <tr>
                     <td>{{ $prestamo->id }}</td>
                     <td>{{ $prestamo->usuario?->name ?? 'Usuario no disponible' }}</td>
-                    <td>{{ $prestamo->equipo?->nombre ?? 'Equipo no disponible' }}</td>
+                    <td>
+                        @forelse ($prestamo->equipos as $equipo)
+                        <div>{{ $equipo->codigo }} - {{ $equipo->nombre }}</div>
+                        @empty
+                        Equipo no disponible
+                        @endforelse
+                    </td>
                     <td>{{ $prestamo->fecha_inicio->format('d/m/Y') }}</td>
                     <td>{{ $prestamo->fecha_fin_prevista->format('d/m/Y') }}</td>
                     <td>{{ $prestamo->estado }}</td>
                     <td>
-                        @if ($prestamo->estado === 'activo')
                         @if (in_array(auth()->user()->rol, ['administrador', 'operador'], true))
-                        <form action="{{ route('prestamos.devolver', $prestamo->id) }}"
-                            method="POST"
-                            onsubmit="return confirm('¿Confirmar la devolución de este equipo?');">
+
+                        @if ($prestamo->estado === 'solicitado')
+                        <form action="{{ route('prestamos.aprobar', $prestamo->id) }}" method="POST">
                             @csrf
                             @method('PATCH')
-
-                            <button type="submit"
-                                class="btn btn-outline-secondary btn-sm">
-                                Registrar devolución
-                            </button>
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Aprobar</button>
                         </form>
+                        @endif
+
+                        @if ($prestamo->estado === 'aprobado')
+                        <form action="{{ route('prestamos.entregar', $prestamo->id) }}" method="POST">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Entregar</button>
+                        </form>
+                        @endif
+
+                        @if ($prestamo->estado === 'entregado')
+                        <form action="{{ route('prestamos.devolver', $prestamo->id) }}" method="POST">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Registrar devolución</button>
+                        </form>
+                        @endif
+
+                        @if (in_array($prestamo->estado, ['solicitado', 'aprobado'], true))
+                        <form action="{{ route('prestamos.cancelar', $prestamo->id) }}" method="POST">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Cancelar</button>
+                        </form>
+                        @endif
+
                         @else
                         —
-                        @endif
-                        @else
-                        Devuelto
                         @endif
                     </td>
                 </tr>

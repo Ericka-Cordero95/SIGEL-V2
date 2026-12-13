@@ -27,23 +27,27 @@
             @csrf
 
             <div class="form-group">
-                <label for="equipo_id">Equipo</label>
+                <label for="equipos">Equipos</label>
 
-                <select name="equipo_id"
-                    id="equipo_id"
+                <select name="equipos[]"
+                    id="equipos"
                     class="form-control"
+                    multiple
+                    size="6"
                     required>
-
-                    <option value="">Seleccione un equipo</option>
 
                     @foreach ($equipos as $equipo)
                     <option value="{{ $equipo->id }}"
-                        {{ old('equipo_id', request()->query('equipo_id')) == $equipo->id ? 'selected' : '' }}>
+                        {{ in_array($equipo->id, old('equipos', array_filter([request()->query('equipo_id')])) ) ? 'selected' : '' }}>
                         {{ $equipo->codigo }} - {{ $equipo->nombre }}
                     </option>
                     @endforeach
 
                 </select>
+
+                <small class="form-text text-muted">
+                    Mantené presionada la tecla Ctrl para seleccionar varios equipos.
+                </small>
             </div>
 
             <div class="form-group">

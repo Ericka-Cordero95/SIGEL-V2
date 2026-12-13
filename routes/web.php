@@ -137,10 +137,19 @@ Route::middleware('auth')->group(function () {
         ->name('calendario.index');
 });
 
-// Solo administradores y operadores pueden registrar devoluciones.
+// Administradores y operadores gestionan los préstamos.
 Route::middleware(['auth', 'rol:administrador,operador'])->group(function () {
+    Route::patch('/prestamos/{prestamo}/aprobar', [PrestamoController::class, 'aprobar'])
+        ->name('prestamos.aprobar');
+
+    Route::patch('/prestamos/{prestamo}/entregar', [PrestamoController::class, 'entregar'])
+        ->name('prestamos.entregar');
+
     Route::patch('/prestamos/{prestamo}/devolver', [PrestamoController::class, 'devolver'])
         ->name('prestamos.devolver');
+
+    Route::patch('/prestamos/{prestamo}/cancelar', [PrestamoController::class, 'cancelar'])
+        ->name('prestamos.cancelar');
 });
 
 // REPORTES EXCLUSIVOS DEL ADMINISTRADOR
