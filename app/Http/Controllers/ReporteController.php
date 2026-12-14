@@ -7,7 +7,14 @@ use Illuminate\Support\Facades\DB;
 
 class ReporteController extends Controller
 {
-    // PRIMER REPORTE: EQUIPOS DE MAYOR USO
+    private function protegerCsv(string $valor): string
+    {
+        if (preg_match('/^[\s\x00-\x1F]*[=+\-@＝＋－＠]|^[\x00-\x1F]/u', $valor)) {
+            return "'" . $valor;
+        }
+
+        return $valor;
+    }
 
     private function consultarEquipos(Request $request)
     {
@@ -85,10 +92,10 @@ class ReporteController extends Controller
 
             foreach ($consulta->cursor() as $equipo) {
                 fputcsv($archivo, [
-                    $equipo->codigo,
-                    $equipo->nombre,
+                    $this->protegerCsv($equipo->codigo),
+                    $this->protegerCsv($equipo->nombre),
                     $equipo->total_prestamos,
-                ], ',');
+                ], ',', '"', '');
             }
 
             fclose($archivo);
@@ -192,13 +199,13 @@ class ReporteController extends Controller
 
             foreach ($consulta->cursor() as $reserva) {
                 fputcsv($archivo, [
-                    $reserva->usuario,
-                    $reserva->codigo,
-                    $reserva->equipo,
+                    $this->protegerCsv($reserva->usuario),
+                    $this->protegerCsv($reserva->codigo),
+                    $this->protegerCsv($reserva->equipo),
                     $reserva->fecha_inicio,
                     $reserva->fecha_fin_prevista,
                     $reserva->estado,
-                ], ',');
+                ], ',', '"', '');
             }
 
             fclose($archivo);

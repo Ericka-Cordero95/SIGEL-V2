@@ -46,10 +46,9 @@ class CalendarioController extends Controller
             'aprobado',
             'entregado'
         ])->whereDate('fecha_inicio', '<=', $fin->toDateString())
-            ->whereDate('fecha_fin_prevista', '>=', $inicio->toDateString())
+            ->whereDate('fecha_fin_prevista', '>', $inicio->toDateString())
             ->with('equipos')
             ->get();
-
         $ocupacion = [];
 
         foreach ($equipos as $equipo) {
@@ -60,7 +59,7 @@ class CalendarioController extends Controller
                     function ($prestamo) use ($equipo, $fecha) {
                         return $prestamo->equipos->contains('id', $equipo->id)
                             && $prestamo->fecha_inicio->toDateString() <= $fecha
-                            && $prestamo->fecha_fin_prevista->toDateString() >= $fecha;
+                            && $prestamo->fecha_fin_prevista->toDateString() > $fecha;
                     }
                 );
 

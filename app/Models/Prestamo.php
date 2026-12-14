@@ -9,12 +9,9 @@ class Prestamo extends Model
     protected $table = 'prestamos';
 
     protected $fillable = [
-        'usuario_id',
         'equipo_id',
         'fecha_inicio',
         'fecha_fin_prevista',
-        'fecha_devolucion_real',
-        'estado',
     ];
 
     protected $casts = [
