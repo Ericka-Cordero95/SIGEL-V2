@@ -15,9 +15,39 @@
         </div>
     @endif
 
+    @if(session('error'))
+        <div class="alert alert-danger">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <a href="{{ route('usuarios.create') }}" class="btn btn-primary mb-3">
         Registrar usuario
     </a>
+
+    <form action="{{ route('usuarios.index') }}"
+          method="GET" class="row g-2 mb-3">
+
+        <div class="col-md-6">
+            <input type="text"
+                   name="buscar"
+                   class="form-control"
+                   placeholder="Buscar por nombre o correo"
+                   value="{{ $busqueda }}">
+        </div>
+
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">
+                Buscar
+            </button>
+
+            <a href="{{ route('usuarios.index') }}"
+               class="btn btn-secondary">
+                Limpiar
+            </a>
+        </div>
+
+    </form>
 
     <table class="table table-bordered">
         <thead>
@@ -39,17 +69,36 @@
                            class="btn btn-outline-secondary btn-sm">
                             Editar
                         </a>
+
+                        @if($usuario->id !== auth()->id())
+                            <form action="{{ route('usuarios.destroy', $usuario) }}"
+                                  method="POST"
+                                  class="d-inline"
+                                  onsubmit="return confirm('¿Desea eliminar este usuario?')">
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit"
+                                        class="btn btn-outline-danger btn-sm">
+                                    Eliminar
+                                </button>
+                            </form>
+                        @endif
                     </td>
                 </tr>
             @empty
                 <tr>
                     <td colspan="4" class="text-center">
-                        No hay usuarios registrados.
+                        No se encontraron usuarios.
                     </td>
                 </tr>
             @endforelse
         </tbody>
     </table>
+
+    <div class="mt-3">
+        {{ $usuarios->links('pagination::bootstrap-5') }}
+    </div>
 
 </body>
 </html>
