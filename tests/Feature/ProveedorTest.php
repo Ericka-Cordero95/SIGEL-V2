@@ -155,4 +155,115 @@ class ProveedorTest extends TestCase
         $this->delete(route('proveedores.destroy', $proveedor))
             ->assertForbidden();
     }
+
+    public function test_lista_diez_proveedores_por_defecto(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    for ($i = 1; $i <= 15; $i++) {
+        Proveedor::create([
+            'nombre' => 'Proveedor ' . $i,
+        ]);
+    }
+
+    $this->get(route('proveedores.index'))
+        ->assertOk()
+        ->assertViewHas('proveedores', function ($proveedores) {
+            return $proveedores->perPage() === 10
+                && $proveedores->count() === 10
+                && $proveedores->total() === 15;
+        });
+}
+
+public function test_puede_cambiar_cantidad_de_proveedores_por_pagina(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    for ($i = 1; $i <= 12; $i++) {
+        Proveedor::create([
+            'nombre' => 'Proveedor ' . $i,
+        ]);
+    }
+
+    $this->get(route('proveedores.index', [
+        'por_pagina' => 5,
+    ]))
+        ->assertOk()
+        ->assertCookie('paginacion_proveedores', '5')
+        ->assertViewHas('proveedores', function ($proveedores) {
+            return $proveedores->perPage() === 5
+                && $proveedores->count() === 5;
+        });
+}
+
+public function test_recupera_preferencia_de_paginacion_de_proveedores(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    for ($i = 1; $i <= 30; $i++) {
+        Proveedor::create([
+            'nombre' => 'Proveedor ' . $i,
+        ]);
+    }
+
+    $this->withCookie('paginacion_proveedores', '25')
+        ->get(route('proveedores.index'))
+        ->assertOk()
+        ->assertViewHas('proveedores', function ($proveedores) {
+            return $proveedores->perPage() === 25
+                && $proveedores->count() === 25;
+        });
+}
+
+public function test_operador_puede_configurar_paginacion_de_proveedores(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'operador',
+    ]));
+
+    $this->get(route('proveedores.index', [
+        'por_pagina' => 25,
+    ]))
+        ->assertOk()
+        ->assertCookie('paginacion_proveedores', '25')
+        ->assertViewHas('proveedores', function ($proveedores) {
+            return $proveedores->perPage() === 25;
+        });
+}
+
+
+public function test_utiliza_diez_proveedores_si_la_preferencia_es_invalida(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    $this->get(route('proveedores.index', [
+        'por_pagina' => 999,
+    ]))
+        ->assertOk()
+        ->assertCookie('paginacion_proveedores', '10')
+        ->assertViewHas('proveedores', function ($proveedores) {
+            return $proveedores->perPage() === 10;
+        });
+}
+
+public function test_muestra_mensaje_personalizado_de_nombre_obligatorio(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    $this->post(route('proveedores.store'), [
+        'nombre' => '',
+    ])->assertSessionHasErrors([
+        'nombre' => 'El nombre del proveedor es obligatorio.',
+    ]);
+}
 }

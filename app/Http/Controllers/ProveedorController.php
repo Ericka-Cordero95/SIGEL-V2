@@ -2,26 +2,26 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\GuardarProveedorRequest;
 use App\Models\Proveedor;
 use Illuminate\Http\Request;
 
 class ProveedorController extends Controller
 {
     // Muestra los proveedores registrados.
-    // Muestra los proveedores registrados.
-public function index(Request $request)
-{
-    $cantidad = $request->attributes->get('por_pagina', 10);
+    public function index(Request $request)
+    {
+        $cantidad = $request->attributes->get('por_pagina', 10);
 
-    $proveedores = Proveedor::orderBy('nombre')
-        ->paginate($cantidad)
-        ->withQueryString();
+        $proveedores = Proveedor::orderBy('nombre')
+            ->paginate($cantidad)
+            ->withQueryString();
 
-    return view('proveedores.index', compact(
-        'proveedores',
-        'cantidad'
-    ));
-}
+        return view('proveedores.index', compact(
+            'proveedores',
+            'cantidad'
+        ));
+    }
 
     // Muestra el formulario de registro.
     public function create()
@@ -30,21 +30,15 @@ public function index(Request $request)
     }
 
     // Guarda un proveedor nuevo.
-    public function store(Request $request)
+    public function store(GuardarProveedorRequest $request)
     {
-        $datos = $request->validate([
-            'nombre' => 'required|string|max:150',
-            'correo' => 'nullable|email|max:150',
-            'telefono' => 'nullable|string|max:30',
-            'informacion_general' => 'nullable|string',
-        ]);
+        $datos = $request->validated();
 
         Proveedor::create($datos);
 
         return redirect()->route('proveedores.index')
             ->with('success', 'Proveedor registrado correctamente.');
     }
-
 
     // Muestra el formulario de edición.
     public function edit(Proveedor $proveedor)
@@ -53,14 +47,11 @@ public function index(Request $request)
     }
 
     // Actualiza los datos del proveedor.
-    public function update(Request $request, Proveedor $proveedor)
-    {
-        $datos = $request->validate([
-            'nombre' => 'required|string|max:150',
-            'correo' => 'nullable|email|max:150',
-            'telefono' => 'nullable|string|max:30',
-            'informacion_general' => 'nullable|string',
-        ]);
+    public function update(
+        GuardarProveedorRequest $request,
+        Proveedor $proveedor
+    ) {
+        $datos = $request->validated();
 
         $proveedor->update($datos);
 
@@ -69,12 +60,11 @@ public function index(Request $request)
     }
 
     // Elimina un proveedor.
-public function destroy(Proveedor $proveedor)
-{
-    $proveedor->delete();
+    public function destroy(Proveedor $proveedor)
+    {
+        $proveedor->delete();
 
-    return redirect()->route('proveedores.index')
-        ->with('success', 'Proveedor eliminado correctamente.');
-}
-
+        return redirect()->route('proveedores.index')
+            ->with('success', 'Proveedor eliminado correctamente.');
+    }
 }

@@ -346,5 +346,202 @@ class UsuarioTest extends TestCase
 
     $respuesta->assertSessionHasErrors('email');
 }
+public function test_puede_buscar_usuarios_por_nombre(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    User::factory()->create([
+        'name' => 'Maria Rodriguez',
+    ]);
+
+    User::factory()->create([
+        'name' => 'Carlos Jimenez',
+    ]);
+
+    $this->get(route('usuarios.index', [
+        'buscar' => 'Maria Rodriguez',
+    ]))
+        ->assertOk()
+        ->assertSee('Maria Rodriguez')
+        ->assertDontSee('Carlos Jimenez');
+}
+
+public function test_puede_buscar_usuarios_por_correo(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    User::factory()->create([
+        'name' => 'Usuario Encontrado',
+        'email' => 'encontrado@sigel.local',
+    ]);
+
+    User::factory()->create([
+        'name' => 'Usuario Diferente',
+        'email' => 'diferente@sigel.local',
+    ]);
+
+    $this->get(route('usuarios.index', [
+        'buscar' => 'encontrado@sigel.local',
+    ]))
+        ->assertOk()
+        ->assertSee('Usuario Encontrado')
+        ->assertDontSee('Usuario Diferente');
+}
+
+public function test_lista_diez_usuarios_por_defecto(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    User::factory()->count(15)->create();
+
+    $this->get(route('usuarios.index'))
+        ->assertOk()
+        ->assertViewHas('usuarios', function ($usuarios) {
+            return $usuarios->perPage() === 10
+                && $usuarios->count() === 10
+                && $usuarios->total() === 16;
+        });
+}
+
+public function test_puede_cambiar_cantidad_de_usuarios_por_pagina(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    User::factory()->count(12)->create();
+
+    $this->get(route('usuarios.index', [
+        'por_pagina' => 5,
+    ]))
+        ->assertOk()
+        ->assertCookie('paginacion_usuarios', '5')
+        ->assertViewHas('usuarios', function ($usuarios) {
+            return $usuarios->perPage() === 5
+                && $usuarios->count() === 5;
+        });
+}
+
+public function test_recupera_preferencia_de_paginacion_de_usuarios(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    User::factory()->count(30)->create();
+
+    $this->withCookie('paginacion_usuarios', '25')
+        ->get(route('usuarios.index'))
+        ->assertOk()
+        ->assertViewHas('usuarios', function ($usuarios) {
+            return $usuarios->perPage() === 25
+                && $usuarios->count() === 25;
+        });
+}
+
+public function test_no_muestra_usuarios_eliminados_en_el_listado(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    $usuario = User::factory()->create([
+        'name' => 'Usuario Eliminado',
+    ]);
+
+    $usuario->delete();
+
+    User::factory()->create([
+        'name' => 'Usuario Activo',
+    ]);
+
+    $this->get(route('usuarios.index'))
+        ->assertOk()
+        ->assertSee('Usuario Activo')
+        ->assertDontSee('Usuario Eliminado');
+}
+
+public function test_rechaza_roles_no_permitidos(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    $this->post(route('usuarios.store'), [
+        'name' => 'Usuario de prueba',
+        'email' => 'nuevo@sigel.local',
+        'password' => 'Prueba123!',
+        'password_confirmation' => 'Prueba123!',
+        'rol' => 'superadministrador',
+    ])->assertSessionHasErrors([
+        'rol' => 'El rol seleccionado no es válido.',
+    ]);
+
+    $this->assertDatabaseMissing('users', [
+        'email' => 'nuevo@sigel.local',
+    ]);
+}
+
+public function test_rechaza_contrasenas_demasiado_cortas(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    $this->post(route('usuarios.store'), [
+        'name' => 'Usuario de prueba',
+        'email' => 'nuevo@sigel.local',
+        'password' => '123',
+        'password_confirmation' => '123',
+        'rol' => 'profesor',
+    ])->assertSessionHasErrors([
+        'password' => 'La contraseña debe tener al menos 8 caracteres.',
+    ]);
+}
+
+public function test_rechaza_busquedas_con_datos_invalidos(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    $this->get(route('usuarios.index', [
+        'buscar' => ['dato invalido'],
+    ]))
+        ->assertRedirect(route('usuarios.index'))
+        ->assertSessionHasErrors('buscar');
+}
+
+public function test_rechaza_busquedas_demasiado_largas(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    $this->get(route('usuarios.index', [
+        'buscar' => str_repeat('a', 256),
+    ]))
+        ->assertRedirect(route('usuarios.index'))
+        ->assertSessionHasErrors('buscar');
+}
+
+public function test_protege_campos_sensibles_del_usuario(): void
+{
+    $usuario = new User();
+
+    $this->assertFalse($usuario->isFillable('rol'));
+    $this->assertFalse($usuario->isFillable('remember_token'));
+    $this->assertFalse($usuario->isFillable('deleted_at'));
+
+    $this->assertTrue($usuario->isFillable('name'));
+    $this->assertTrue($usuario->isFillable('email'));
+}
+
 
 }
