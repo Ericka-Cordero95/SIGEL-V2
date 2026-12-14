@@ -229,26 +229,32 @@ class UsuarioTest extends TestCase
         ]);
     }
 
-    public function test_administrador_puede_eliminar_otro_usuario(): void
-    {
-        $this->actingAs(User::factory()->create([
-            'rol' => 'administrador',
-        ]));
+  public function test_administrador_puede_eliminar_otro_usuario(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
 
-        $usuario = User::factory()->create([
-            'rol' => 'profesor',
-        ]);
+    $usuario = User::factory()->create([
+        'rol' => 'profesor',
+    ]);
 
-        $respuesta = $this->delete(
-            route('usuarios.destroy', $usuario)
-        );
+    $respuesta = $this->delete(
+        route('usuarios.destroy', $usuario)
+    );
 
-        $respuesta->assertRedirect(route('usuarios.index'));
+    $respuesta->assertRedirect(route('usuarios.index'));
 
-        $this->assertDatabaseMissing('users', [
-            'id' => $usuario->id,
-        ]);
-    }
+    $this->assertSoftDeleted('users', [
+        'id' => $usuario->id,
+    ]);
+
+    $this->assertNull(User::find($usuario->id));
+
+    $this->assertNotNull(
+        User::withTrashed()->find($usuario->id)
+    );
+}
 
     public function test_administrador_no_puede_eliminar_su_cuenta(): void
     {
@@ -317,4 +323,28 @@ class UsuarioTest extends TestCase
         $this->delete(route('usuarios.destroy', $usuario))
             ->assertForbidden();
     }
+
+    public function test_rechaza_correo_de_usuario_eliminado(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    $usuario = User::factory()->create([
+        'email' => 'eliminado@utn.ac.cr',
+    ]);
+
+    $usuario->delete();
+
+    $respuesta = $this->post(route('usuarios.store'), [
+        'name' => 'Nuevo usuario',
+        'email' => 'eliminado@utn.ac.cr',
+        'password' => 'Prueba123',
+        'password_confirmation' => 'Prueba123',
+        'rol' => 'profesor',
+    ]);
+
+    $respuesta->assertSessionHasErrors('email');
+}
+
 }

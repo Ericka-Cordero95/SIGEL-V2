@@ -42,7 +42,8 @@ public function correoDisponible(string $correo, ?int $usuarioId = null): bool
         return false;
     }
 
-    $consulta = User::whereRaw('LOWER(email) = ?', [$correo]);
+    $consulta = User::withTrashed()
+        ->whereRaw('LOWER(email) = ?', [$correo]);
 
     if ($usuarioId !== null) {
         $consulta->where('id', '!=', $usuarioId);
