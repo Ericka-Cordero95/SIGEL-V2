@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\DB;
 use App\Models\Equipo;
 use App\Models\Categoria;
 
@@ -137,7 +138,31 @@ class EquipoController extends Controller
 
     public function destroy(Equipo $equipo)
     {
-        $equipo->delete();
+        $eliminado = DB::transaction(function () use ($equipo) {
+            $equipoActual = Equipo::lockForUpdate()
+                ->findOrFail($equipo->id);
+
+            $tienePrestamosActivos = $equipoActual->prestamos()
+                ->whereIn('estado', [
+                    'solicitado',
+                    'aprobado',
+                    'entregado',
+                ])
+                ->exists();
+
+            if ($tienePrestamosActivos) {
+                return false;
+            }
+
+            $equipoActual->delete();
+
+            return true;
+        }, 3);
+
+        if (!$eliminado) {
+            return redirect()->route('equipos.index')
+                ->with('error', 'No se puede eliminar un equipo con préstamos activos.');
+        }
 
         return redirect()->route('equipos.index')
             ->with('success', 'Equipo eliminado correctamente.');
