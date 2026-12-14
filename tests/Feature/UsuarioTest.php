@@ -467,4 +467,81 @@ public function test_no_muestra_usuarios_eliminados_en_el_listado(): void
         ->assertDontSee('Usuario Eliminado');
 }
 
+public function test_rechaza_roles_no_permitidos(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    $this->post(route('usuarios.store'), [
+        'name' => 'Usuario de prueba',
+        'email' => 'nuevo@sigel.local',
+        'password' => 'Prueba123!',
+        'password_confirmation' => 'Prueba123!',
+        'rol' => 'superadministrador',
+    ])->assertSessionHasErrors([
+        'rol' => 'El rol seleccionado no es válido.',
+    ]);
+
+    $this->assertDatabaseMissing('users', [
+        'email' => 'nuevo@sigel.local',
+    ]);
+}
+
+public function test_rechaza_contrasenas_demasiado_cortas(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    $this->post(route('usuarios.store'), [
+        'name' => 'Usuario de prueba',
+        'email' => 'nuevo@sigel.local',
+        'password' => '123',
+        'password_confirmation' => '123',
+        'rol' => 'profesor',
+    ])->assertSessionHasErrors([
+        'password' => 'La contraseña debe tener al menos 8 caracteres.',
+    ]);
+}
+
+public function test_rechaza_busquedas_con_datos_invalidos(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    $this->get(route('usuarios.index', [
+        'buscar' => ['dato invalido'],
+    ]))
+        ->assertRedirect(route('usuarios.index'))
+        ->assertSessionHasErrors('buscar');
+}
+
+public function test_rechaza_busquedas_demasiado_largas(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
+
+    $this->get(route('usuarios.index', [
+        'buscar' => str_repeat('a', 256),
+    ]))
+        ->assertRedirect(route('usuarios.index'))
+        ->assertSessionHasErrors('buscar');
+}
+
+public function test_protege_campos_sensibles_del_usuario(): void
+{
+    $usuario = new User();
+
+    $this->assertFalse($usuario->isFillable('rol'));
+    $this->assertFalse($usuario->isFillable('remember_token'));
+    $this->assertFalse($usuario->isFillable('deleted_at'));
+
+    $this->assertTrue($usuario->isFillable('name'));
+    $this->assertTrue($usuario->isFillable('email'));
+}
+
+
 }

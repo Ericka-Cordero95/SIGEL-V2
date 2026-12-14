@@ -254,5 +254,16 @@ public function test_utiliza_diez_proveedores_si_la_preferencia_es_invalida(): v
         });
 }
 
+public function test_muestra_mensaje_personalizado_de_nombre_obligatorio(): void
+{
+    $this->actingAs(User::factory()->create([
+        'rol' => 'administrador',
+    ]));
 
+    $this->post(route('proveedores.store'), [
+        'nombre' => '',
+    ])->assertSessionHasErrors([
+        'nombre' => 'El nombre del proveedor es obligatorio.',
+    ]);
+}
 }
