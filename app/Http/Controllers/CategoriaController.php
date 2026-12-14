@@ -11,6 +11,8 @@ class CategoriaController extends Controller
     {
         $busqueda = trim($request->input('buscar', ''));
 
+        $cantidad = $request->attributes->get('por_pagina', 10);
+
         $consulta = Categoria::query();
 
         if ($busqueda !== '') {
@@ -19,10 +21,14 @@ class CategoriaController extends Controller
 
         $categorias = $consulta
             ->orderBy('nombre')
-            ->paginate(10)
+            ->paginate($cantidad)
             ->withQueryString();
 
-        return view('categorias.index', compact('categorias', 'busqueda'));
+        return view('categorias.index', compact(
+            'categorias',
+            'busqueda',
+            'cantidad'
+        ));
     }
 
     public function create()

@@ -65,8 +65,7 @@ class PrestamoController extends Controller
 
         $datos = $request->validate([
             'usuario_id' => $puedeSeleccionarUsuario
-                ? 'required|integer|exists:users,id'
-                : 'prohibited',
+                ? 'required|integer|exists:users,id,deleted_at,NULL'                : 'prohibited',
             'equipos' => 'required|array|min:1',
             'equipos.*' => 'required|integer|distinct|exists:equipos,id,eliminado_en,NULL',
             'fecha_inicio' => 'required|date|after_or_equal:today',
@@ -74,7 +73,7 @@ class PrestamoController extends Controller
         ], [
             'usuario_id.required' => 'Debe seleccionar al destinatario del préstamo.',
             'usuario_id.integer' => 'El usuario seleccionado no es válido.',
-            'usuario_id.exists' => 'El usuario seleccionado no existe.',
+            'usuario_id.exists' => 'El usuario seleccionado no existe o ha sido eliminado.',
             'usuario_id.prohibited' => 'No puede solicitar préstamos para otro usuario.',
             'equipos.required' => 'Debe seleccionar al menos un equipo.',
             'equipos.min' => 'Debe seleccionar al menos un equipo.',

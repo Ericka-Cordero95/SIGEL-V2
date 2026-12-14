@@ -18,9 +18,8 @@ class EquipoController extends Controller
         ]);
 
         $busqueda = trim($request->input('buscar', ''));
-
+        $cantidad = $request->attributes->get('por_pagina', 10);
         $nombreCookie = 'equipos_recientes_' . $request->user()->id;
-
         $ids = json_decode(
             (string) $request->cookie($nombreCookie, '[]'),
             true
@@ -77,13 +76,14 @@ class EquipoController extends Controller
 
         $equipos = $consulta
             ->orderBy('nombre')
-            ->paginate(10)
+            ->paginate($cantidad)
             ->withQueryString();
 
         return view('equipos.index', compact(
             'equipos',
             'busqueda',
-            'recientes'
+            'recientes',
+            'cantidad'
         ));
     }
 

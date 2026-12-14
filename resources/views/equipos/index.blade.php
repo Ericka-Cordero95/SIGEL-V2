@@ -55,7 +55,25 @@
             </a>
         </div>
     </form>
+    <form method="GET" action="{{ route('equipos.index') }}" class="mb-3">
+        <input type="hidden" name="buscar" value="{{ $busqueda }}">
 
+        <label for="por_pagina">Registros por página:</label>
+
+        <select name="por_pagina"
+            id="por_pagina"
+            class="form-control d-inline-block w-auto"
+            onchange="this.form.submit()">
+
+            @foreach ([5, 10, 25, 50] as $opcion)
+            <option value="{{ $opcion }}"
+                {{ $cantidad == $opcion ? 'selected' : '' }}>
+                {{ $opcion }}
+            </option>
+            @endforeach
+
+        </select>
+    </form>
     @if ($recientes->isNotEmpty())
     <div class="mb-3">
         <h5>Equipos consultados recientemente</h5>

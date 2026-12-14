@@ -21,7 +21,7 @@ Route::middleware('auth')->get('/inicio', function () {
 // CATEGORIAS
 
 // Todos los usuarios autenticados pueden consultar.
-Route::middleware('auth')->get(
+Route::middleware(['auth', 'paginacion:categorias'])->get(
     '/categorias',
     [CategoriaController::class, 'index']
 )->name('categorias.index');
@@ -100,7 +100,7 @@ require __DIR__ . '/auth.php';
 // EQUIPOS
 
 // Todos los usuarios autenticados pueden consultar.
-Route::middleware('auth')->get(
+Route::middleware(['auth', 'paginacion:equipos'])->get(
     '/equipos',
     [EquipoController::class, 'index']
 )->name('equipos.index');
