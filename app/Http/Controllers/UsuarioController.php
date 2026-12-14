@@ -8,12 +8,32 @@ use Illuminate\Http\Request;
 
 class UsuarioController extends Controller
 {
-    public function index()
-    {
-        $usuarios = User::orderBy('name')->get();
+   public function index(Request $request)
+{
+    $busqueda = trim($request->input('buscar', ''));
 
-        return view('usuarios.index', compact('usuarios'));
+    $cantidad = $request->attributes->get('por_pagina', 10);
+
+    $consulta = User::query();
+
+    if ($busqueda !== '') {
+        $consulta->where(function ($query) use ($busqueda) {
+            $query->where('name', 'like', "%{$busqueda}%")
+                ->orWhere('email', 'like', "%{$busqueda}%");
+        });
     }
+
+    $usuarios = $consulta
+        ->orderBy('name')
+        ->paginate($cantidad)
+        ->withQueryString();
+
+    return view('usuarios.index', compact(
+        'usuarios',
+        'busqueda',
+        'cantidad'
+    ));
+}
 
     public function create()
     {

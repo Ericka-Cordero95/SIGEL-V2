@@ -8,12 +8,20 @@ use Illuminate\Http\Request;
 class ProveedorController extends Controller
 {
     // Muestra los proveedores registrados.
-    public function index()
-    {
-        $proveedores = Proveedor::orderBy('nombre')->get();
+    // Muestra los proveedores registrados.
+public function index(Request $request)
+{
+    $cantidad = $request->attributes->get('por_pagina', 10);
 
-        return view('proveedores.index', compact('proveedores'));
-    }
+    $proveedores = Proveedor::orderBy('nombre')
+        ->paginate($cantidad)
+        ->withQueryString();
+
+    return view('proveedores.index', compact(
+        'proveedores',
+        'cantidad'
+    ));
+}
 
     // Muestra el formulario de registro.
     public function create()

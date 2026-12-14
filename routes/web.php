@@ -49,6 +49,7 @@ Route::middleware(['auth', 'rol:administrador'])->group(function () {
 // Administrador y operador pueden consultar proveedores.
 Route::middleware(['auth', 'rol:administrador,operador'])->group(function () {
     Route::get('/proveedores', [ProveedorController::class, 'index'])
+        ->middleware('paginacion:proveedores')
         ->name('proveedores.index');
 });
 
@@ -75,6 +76,7 @@ Route::middleware(['auth', 'rol:administrador'])->group(function () {
 // Solo el administrador puede gestionar usuarios.
 Route::middleware(['auth', 'rol:administrador'])->group(function () {
     Route::get('/usuarios', [UsuarioController::class, 'index'])
+        ->middleware('paginacion:usuarios')
         ->name('usuarios.index');
 
     Route::get('/usuarios/crear', [UsuarioController::class, 'create'])
