@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Equipo;
 use App\Models\Prestamo;
+use App\Models\User;
 use App\Services\GestionarPrestamos;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -37,17 +38,44 @@ class PrestamoController extends Controller
             ->orderBy('nombre')
             ->get();
 
-        return view('prestamos.create', compact('equipos'));
+        $puedeSeleccionarUsuario = in_array(
+            Auth::user()->rol,
+            ['administrador', 'operador'],
+            true
+        );
+
+        $usuarios = $puedeSeleccionarUsuario
+            ? User::orderBy('name')->get(['id', 'name', 'email'])
+            : collect();
+
+        return view('prestamos.create', compact(
+            'equipos',
+            'usuarios',
+            'puedeSeleccionarUsuario'
+        ));
     }
 
     public function store(Request $request)
     {
+        $puedeSeleccionarUsuario = in_array(
+            Auth::user()->rol,
+            ['administrador', 'operador'],
+            true
+        );
+
         $datos = $request->validate([
+            'usuario_id' => $puedeSeleccionarUsuario
+                ? 'required|integer|exists:users,id'
+                : 'prohibited',
             'equipos' => 'required|array|min:1',
             'equipos.*' => 'required|integer|distinct|exists:equipos,id,eliminado_en,NULL',
             'fecha_inicio' => 'required|date|after_or_equal:today',
             'fecha_fin_prevista' => 'required|date|after:fecha_inicio',
         ], [
+            'usuario_id.required' => 'Debe seleccionar al destinatario del préstamo.',
+            'usuario_id.integer' => 'El usuario seleccionado no es válido.',
+            'usuario_id.exists' => 'El usuario seleccionado no existe.',
+            'usuario_id.prohibited' => 'No puede solicitar préstamos para otro usuario.',
             'equipos.required' => 'Debe seleccionar al menos un equipo.',
             'equipos.min' => 'Debe seleccionar al menos un equipo.',
             'equipos.*.exists' => 'Uno de los equipos seleccionados no está disponible.',
@@ -56,7 +84,11 @@ class PrestamoController extends Controller
             'fecha_fin_prevista.after' => 'La fecha de devolución debe ser posterior al inicio.',
         ]);
 
-        $this->servicio->crear($datos, Auth::id());
+        $usuarioId = $puedeSeleccionarUsuario
+            ? (int) $datos['usuario_id']
+            : Auth::id();
+
+        $this->servicio->crear($datos, $usuarioId);
 
         return redirect()->route('prestamos.index')
             ->with('success', 'Solicitud de préstamo registrada correctamente.');

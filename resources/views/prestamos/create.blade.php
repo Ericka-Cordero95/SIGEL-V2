@@ -25,6 +25,27 @@
 
         <form action="{{ route('prestamos.store') }}" method="POST">
             @csrf
+            @if ($puedeSeleccionarUsuario)
+            <div class="form-group">
+                <label for="usuario_id">Destinatario del préstamo</label>
+
+                <select name="usuario_id"
+                    id="usuario_id"
+                    class="form-control"
+                    required>
+
+                    <option value="">Seleccione un usuario</option>
+
+                    @foreach ($usuarios as $usuario)
+                    <option value="{{ $usuario->id }}"
+                        {{ old('usuario_id', auth()->id()) == $usuario->id ? 'selected' : '' }}>
+                        {{ $usuario->name }} - {{ $usuario->email }}
+                    </option>
+                    @endforeach
+
+                </select>
+            </div>
+            @endif
 
             <div class="form-group">
                 <label for="equipos">Equipos</label>
