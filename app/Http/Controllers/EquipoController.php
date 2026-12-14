@@ -3,22 +3,75 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use App\Models\Equipo;
 use App\Models\Categoria;
 
 class EquipoController extends Controller
 {
+
     public function index(Request $request)
     {
+        $datos = $request->validate([
+            'consultar' => 'nullable|integer|min:1',
+        ]);
+
         $busqueda = trim($request->input('buscar', ''));
 
-        $consulta = Equipo::with('categoria');
+        $nombreCookie = 'equipos_recientes_' . $request->user()->id;
 
-        if ($busqueda !== '') {
+        $ids = json_decode(
+            (string) $request->cookie($nombreCookie, '[]'),
+            true
+        );
+
+        if (!is_array($ids)) {
+            $ids = [];
+        }
+
+        $ids = array_values(array_unique(array_filter(
+            $ids,
+            fn($id) => is_int($id) && $id > 0
+        )));
+
+        $ids = array_slice($ids, 0, 5);
+
+        $consulta = Equipo::with(['categoria', 'imagenes']);
+
+        if (!empty($datos['consultar'])) {
+            $consultado = Equipo::findOrFail($datos['consultar']);
+
+            array_unshift($ids, $consultado->id);
+
+            $ids = array_slice(
+                array_values(array_unique($ids)),
+                0,
+                5
+            );
+
+            $consulta->whereKey($consultado->id);
+        } elseif ($busqueda !== '') {
             $consulta->where(function ($query) use ($busqueda) {
                 $query->where('codigo', 'like', "%{$busqueda}%")
                     ->orWhere('nombre', 'like', "%{$busqueda}%");
             });
+        }
+
+        $encontrados = Equipo::whereIn('id', $ids)
+            ->get()
+            ->keyBy('id');
+
+        $recientes = collect($ids)
+            ->map(fn($id) => $encontrados->get($id))
+            ->filter()
+            ->values();
+
+        if (!empty($datos['consultar'])) {
+            Cookie::queue(
+                $nombreCookie,
+                json_encode($recientes->pluck('id')->all()),
+                60 * 24 * 14
+            );
         }
 
         $equipos = $consulta
@@ -26,7 +79,11 @@ class EquipoController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('equipos.index', compact('equipos', 'busqueda'));
+        return view('equipos.index', compact(
+            'equipos',
+            'busqueda',
+            'recientes'
+        ));
     }
 
     public function create()
@@ -54,7 +111,10 @@ class EquipoController extends Controller
 
     public function edit(Equipo $equipo)
     {
+        $equipo->load('imagenes');
+
         $categorias = Categoria::orderBy('nombre')->get();
+
         return view('equipos.edit', compact('equipo', 'categorias'));
     }
 

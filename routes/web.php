@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\EquipoController;
+use App\Http\Controllers\EquipoImagenController;
 use App\Http\Controllers\PrestamoController;
 use App\Http\Controllers\CalendarioController;
 use App\Http\Controllers\ReporteController;
@@ -102,6 +103,13 @@ Route::middleware('auth')->get(
     [EquipoController::class, 'index']
 )->name('equipos.index');
 
+Route::get(
+    '/equipos/{equipo}/imagenes/{imagen}',
+    [EquipoImagenController::class, 'show']
+)->middleware('auth')
+    ->whereNumber('imagen')
+    ->name('equipos.imagenes.show');
+
 // Solo el administrador puede administrar equipos.
 Route::middleware(['auth', 'rol:administrador'])->group(function () {
     Route::get('/equipos/crear', [EquipoController::class, 'create'])
@@ -118,6 +126,16 @@ Route::middleware(['auth', 'rol:administrador'])->group(function () {
 
     Route::delete('/equipos/{equipo}', [EquipoController::class, 'destroy'])
         ->name('equipos.destroy');
+
+    Route::post(
+        '/equipos/{equipo}/imagenes',
+        [EquipoImagenController::class, 'store']
+    )->name('equipos.imagenes.store');
+
+    Route::delete(
+        '/equipos/{equipo}/imagenes/{imagen}',
+        [EquipoImagenController::class, 'destroy']
+    )->whereNumber('imagen')->name('equipos.imagenes.destroy');
 });
 
 // PRESTAMOS Y CALENDARIO

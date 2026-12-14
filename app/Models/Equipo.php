@@ -42,4 +42,9 @@ class Equipo extends Model
             'prestamo_id'
         );
     }
+
+    public function imagenes()
+    {
+        return $this->hasMany(EquipoImagen::class, 'equipo_id');
+    }
 }
