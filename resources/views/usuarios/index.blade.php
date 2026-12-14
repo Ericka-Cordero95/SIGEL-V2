@@ -28,17 +28,35 @@
     <form action="{{ route('usuarios.index') }}"
           method="GET" class="row g-2 mb-3">
 
-        <div class="col-md-6">
+        <div class="col-md-5">
+            <label for="buscar" class="form-label">Buscar usuario</label>
+
             <input type="text"
+                   id="buscar"
                    name="buscar"
                    class="form-control"
                    placeholder="Buscar por nombre o correo"
                    value="{{ $busqueda }}">
         </div>
 
-        <div class="col-auto">
+        <div class="col-md-3">
+            <label for="por_pagina" class="form-label">
+                Registros por página
+            </label>
+
+            <select id="por_pagina" name="por_pagina" class="form-select">
+                @foreach([5, 10, 25, 50] as $opcion)
+                    <option value="{{ $opcion }}"
+                        {{ $cantidad == $opcion ? 'selected' : '' }}>
+                        {{ $opcion }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="col-auto align-self-end">
             <button type="submit" class="btn btn-primary">
-                Buscar
+                Buscar / Aplicar
             </button>
 
             <a href="{{ route('usuarios.index') }}"
@@ -58,12 +76,14 @@
                 <th>Acciones</th>
             </tr>
         </thead>
+
         <tbody>
             @forelse($usuarios as $usuario)
                 <tr>
                     <td>{{ $usuario->name }}</td>
                     <td>{{ $usuario->email }}</td>
                     <td>{{ ucfirst($usuario->rol) }}</td>
+
                     <td>
                         <a href="{{ route('usuarios.edit', $usuario) }}"
                            class="btn btn-outline-secondary btn-sm">
@@ -75,6 +95,7 @@
                                   method="POST"
                                   class="d-inline"
                                   onsubmit="return confirm('¿Desea eliminar este usuario?')">
+
                                 @csrf
                                 @method('DELETE')
 
@@ -86,6 +107,7 @@
                         @endif
                     </td>
                 </tr>
+
             @empty
                 <tr>
                     <td colspan="4" class="text-center">

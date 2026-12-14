@@ -9,6 +9,8 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+// Rutas de categorias
+
 Route::get('/categorias', [CategoriaController::class, 'index'])
     ->name('categorias.index');
 
@@ -28,13 +30,16 @@ Route::delete('/categorias/{categoria}', [CategoriaController::class, 'destroy']
     ->name('categorias.destroy');
 
 
- // Rutas de proveedores
+// Rutas de proveedores
 
+// El administrador y el operador pueden consultar proveedores.
 Route::middleware(['auth', 'rol:administrador,operador'])->group(function () {
     Route::get('/proveedores', [ProveedorController::class, 'index'])
+        ->middleware('paginacion:proveedores')
         ->name('proveedores.index');
 });
 
+// Solo el administrador puede gestionar proveedores.
 Route::middleware(['auth', 'rol:administrador'])->group(function () {
     Route::get('/proveedores/crear', [ProveedorController::class, 'create'])
         ->name('proveedores.create');
@@ -52,11 +57,13 @@ Route::middleware(['auth', 'rol:administrador'])->group(function () {
         ->name('proveedores.destroy');
 });
 
+
 // Rutas de usuarios
 
-
+// Solo el administrador puede gestionar usuarios.
 Route::middleware(['auth', 'rol:administrador'])->group(function () {
     Route::get('/usuarios', [UsuarioController::class, 'index'])
+        ->middleware('paginacion:usuarios')
         ->name('usuarios.index');
 
     Route::get('/usuarios/crear', [UsuarioController::class, 'create'])
@@ -74,4 +81,3 @@ Route::middleware(['auth', 'rol:administrador'])->group(function () {
     Route::delete('/usuarios/{usuario}', [UsuarioController::class, 'destroy'])
         ->name('usuarios.destroy');
 });
-

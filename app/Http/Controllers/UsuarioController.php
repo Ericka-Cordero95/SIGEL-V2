@@ -8,9 +8,11 @@ use Illuminate\Http\Request;
 
 class UsuarioController extends Controller
 {
-    public function index(Request $request)
+   public function index(Request $request)
 {
     $busqueda = trim($request->input('buscar', ''));
+
+    $cantidad = $request->attributes->get('por_pagina', 10);
 
     $consulta = User::query();
 
@@ -23,10 +25,14 @@ class UsuarioController extends Controller
 
     $usuarios = $consulta
         ->orderBy('name')
-        ->paginate(10)
+        ->paginate($cantidad)
         ->withQueryString();
 
-    return view('usuarios.index', compact('usuarios', 'busqueda'));
+    return view('usuarios.index', compact(
+        'usuarios',
+        'busqueda',
+        'cantidad'
+    ));
 }
 
     public function create()
