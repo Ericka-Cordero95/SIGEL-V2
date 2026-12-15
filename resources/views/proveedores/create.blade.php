@@ -5,82 +5,89 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registrar proveedor - SIGEL</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 </head>
 
-<body class="container mt-4">
+<body>
+    <div class="container mt-4">
 
-    <h2 class="mb-4">Registrar proveedor</h2>
+        <h1>Registrar proveedor</h1>
 
-    <form action="{{ route('proveedores.store') }}" method="POST">
-        @csrf
+        <form action="{{ route('proveedores.store') }}" method="POST">
 
-        <div class="mb-3">
-            <label for="nombre" class="form-label">Nombre *</label>
+            @csrf
 
-            <input type="text" name="nombre" id="nombre"
-                   class="form-control"
-                   value="{{ old('nombre') }}" required>
+            <div class="form-group">
 
-            @error('nombre')
+                <label for="nombre">Nombre *</label>
+
+                <input type="text" name="nombre" id="nombre"
+                    class="form-control"
+                    value="{{ old('nombre') }}" required>
+
+                @error('nombre')
                 <div class="text-danger">{{ $message }}</div>
-            @enderror
-        </div>
+                @enderror
 
-        <div class="mb-3">
-            <label for="correo" class="form-label">Correo</label>
+            </div>
 
-            <input type="email" name="correo" id="correo"
-                   class="form-control"
-                   value="{{ old('correo') }}">
+            <div class="form-group">
 
-            @error('correo')
+                <label for="correo">Correo</label>
+
+                <input type="email" name="correo" id="correo"
+                    class="form-control"
+                    value="{{ old('correo') }}">
+
+                @error('correo')
                 <div class="text-danger">{{ $message }}</div>
-            @enderror
-        </div>
+                @enderror
 
-        <div class="mb-3">
-            <label for="telefono" class="form-label">Teléfono</label>
+            </div>
 
-            <input type="text" name="telefono" id="telefono"
-                   class="form-control"
-                   value="{{ old('telefono') }}">
+            <div class="form-group">
 
-            @error('telefono')
+                <label for="telefono">Teléfono</label>
+
+                <input type="text" name="telefono" id="telefono"
+                    class="form-control"
+                    value="{{ old('telefono') }}">
+
+                @error('telefono')
                 <div class="text-danger">{{ $message }}</div>
-            @enderror
-        </div>
+                @enderror
 
-        <div class="mb-3">
-            <label for="informacion_general" class="form-label">
-                Información general
-            </label>
+            </div>
 
-            <textarea name="informacion_general"
-                      id="informacion_general"
-                      class="form-control"
-                      rows="4">{{ old('informacion_general') }}</textarea>
+            <div class="form-group">
 
-            @error('informacion_general')
+                <label for="informacion_general">
+                    Información general
+                </label>
+
+                <textarea name="informacion_general"
+                    id="informacion_general"
+                    class="form-control"
+                    rows="4">{{ old('informacion_general') }}</textarea>
+
+                @error('informacion_general')
                 <div class="text-danger">{{ $message }}</div>
-            @enderror
-        </div>
+                @enderror
 
-        <div class="d-flex gap-2 mb-4">
+            </div>
 
-            <button type="submit" class="btn btn-primary">
+            <button type="submit" class="btn btn-outline-secondary">
                 Guardar proveedor
             </button>
 
             <a href="{{ route('proveedores.index') }}"
-               class="btn btn-outline-secondary">
-                ← Volver
+                class="btn btn-outline-secondary">
+                Volver
             </a>
 
-        </div>
+        </form>
 
-    </form>
-
+    </div>
 </body>
 
 </html>

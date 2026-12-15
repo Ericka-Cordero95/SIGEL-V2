@@ -5,98 +5,90 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Proveedores - SIGEL</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 </head>
 
-<body class="container mt-4">
+<body>
+    <div class="container mt-4">
 
-    <h2 class="mb-4">Proveedores</h2>
+        <h1>Listado de proveedores</h1>
 
-    @if(session('success'))
+        @if (session('success'))
         <div class="alert alert-success">
             {{ session('success') }}
         </div>
-    @endif
+        @endif
 
-    @if(session('error'))
+        @if (session('error'))
         <div class="alert alert-danger">
             {{ session('error') }}
         </div>
-    @endif
+        @endif
 
-    <div class="d-flex flex-wrap gap-2 mb-4">
+        <div class="mb-3">
 
-        @if(auth()->user()->rol === 'administrador')
+            @if (auth()->user()->rol === 'administrador')
 
             <a href="{{ route('proveedores.create') }}"
-               class="btn btn-primary">
+                class="btn btn-outline-secondary">
                 Registrar proveedor
             </a>
 
-        @endif
+            @endif
 
-        <a href="{{ route('inicio') }}"
-           class="btn btn-outline-secondary">
-            ← Volver al inicio
-        </a>
+            <a href="{{ route('inicio') }}"
+                class="btn btn-outline-secondary">
+                Volver al inicio
+            </a>
 
-    </div>
+        </div>
 
-    <form action="{{ route('proveedores.index') }}"
-          method="GET" class="row g-2 mb-4">
+        <form method="GET"
+            action="{{ route('proveedores.index') }}"
+            class="mb-3">
 
-        <div class="col-md-3">
-            <label for="por_pagina" class="form-label">
-                Registros por página
+            <label for="por_pagina">
+                Registros por página:
             </label>
 
-            <select id="por_pagina"
-                    name="por_pagina"
-                    class="form-select">
+            <select name="por_pagina"
+                id="por_pagina"
+                class="form-control d-inline-block w-auto"
+                onchange="this.form.submit()">
 
-                @foreach([5, 10, 25, 50] as $opcion)
-                    <option value="{{ $opcion }}"
-                        {{ $cantidad == $opcion ? 'selected' : '' }}>
-                        {{ $opcion }}
-                    </option>
+                @foreach ([5, 10, 25, 50] as $opcion)
+
+                <option value="{{ $opcion }}"
+                    {{ $cantidad == $opcion ? 'selected' : '' }}>
+                    {{ $opcion }}
+                </option>
+
                 @endforeach
 
             </select>
-        </div>
 
-        <div class="col-auto align-self-end">
+        </form>
 
-            <button type="submit" class="btn btn-primary">
-                Aplicar
-            </button>
+        <div class="table-responsive">
 
-        </div>
+            <table class="table table-bordered">
 
-    </form>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Correo</th>
+                        <th>Teléfono</th>
+                        <th>Información general</th>
 
-    <div class="table-responsive">
-
-        <table class="table table-bordered table-striped table-hover align-middle">
-
-            <thead class="table-light">
-
-                <tr>
-                    <th>Nombre</th>
-                    <th>Correo</th>
-                    <th>Teléfono</th>
-                    <th>Información general</th>
-
-                    @if(auth()->user()->rol === 'administrador')
+                        @if (auth()->user()->rol === 'administrador')
                         <th>Acciones</th>
-                    @endif
+                        @endif
+                    </tr>
+                </thead>
 
-                </tr>
+                <tbody>
 
-            </thead>
-
-            <tbody>
-
-                @forelse($proveedores as $proveedor)
+                    @forelse ($proveedores as $proveedor)
 
                     <tr>
                         <td>{{ $proveedor->nombre }}</td>
@@ -104,37 +96,40 @@
                         <td>{{ $proveedor->telefono ?? '-' }}</td>
                         <td>{{ $proveedor->informacion_general ?? '-' }}</td>
 
-                        @if(auth()->user()->rol === 'administrador')
+                        @if (auth()->user()->rol === 'administrador')
 
-                            <td>
+                        <td>
+
+                            <div class="d-flex align-items-center">
 
                                 <a href="{{ route('proveedores.edit', $proveedor) }}"
-                                   class="btn btn-warning btn-sm">
+                                    class="btn btn-outline-secondary btn-sm mr-2">
                                     Editar
                                 </a>
 
                                 <form action="{{ route('proveedores.destroy', $proveedor) }}"
-                                      method="POST"
-                                      class="d-inline"
-                                      onsubmit="return confirm('¿Desea eliminar este proveedor?')">
+                                    method="POST"
+                                    onsubmit="return confirm('¿Desea eliminar este proveedor?');">
 
                                     @csrf
                                     @method('DELETE')
 
                                     <button type="submit"
-                                            class="btn btn-danger btn-sm">
+                                        class="btn btn-outline-danger btn-sm">
                                         Eliminar
                                     </button>
 
                                 </form>
 
-                            </td>
+                            </div>
+
+                        </td>
 
                         @endif
 
                     </tr>
 
-                @empty
+                    @empty
 
                     <tr>
                         <td colspan="{{ auth()->user()->rol === 'administrador' ? 5 : 4 }}"
@@ -143,18 +138,19 @@
                         </td>
                     </tr>
 
-                @endforelse
+                    @endforelse
 
-            </tbody>
+                </tbody>
 
-        </table>
+            </table>
+
+        </div>
+
+        <div class="mt-3">
+            {{ $proveedores->links('pagination::bootstrap-4') }}
+        </div>
 
     </div>
-
-    <div class="mt-3 mb-4">
-        {{ $proveedores->links('pagination::bootstrap-5') }}
-    </div>
-
 </body>
 
 </html>
