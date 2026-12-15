@@ -65,8 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
-
+    'timezone' => 'America/Costa_Rica',
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
