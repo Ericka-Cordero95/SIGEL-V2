@@ -38,6 +38,6 @@ class Prestamo extends Model
             'prestamo_equipos',
             'prestamo_id',
             'equipo_id'
-        );
+        )->withTrashed();
     }
 }
