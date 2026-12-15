@@ -19,7 +19,6 @@ class Equipo extends Model
         'categoria_id',
         'codigo',
         'nombre',
-        'estado',
     ];
 
     protected $casts = [

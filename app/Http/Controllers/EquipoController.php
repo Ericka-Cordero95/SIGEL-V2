@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\BuscarEquipoRequest;
+use App\Http\Requests\GuardarEquipoRequest;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use App\Models\Equipo;
@@ -10,16 +11,14 @@ use App\Models\Categoria;
 
 class EquipoController extends Controller
 {
-
-    public function index(Request $request)
+    public function index(BuscarEquipoRequest $request)
     {
-        $datos = $request->validate([
-            'consultar' => 'nullable|integer|min:1',
-        ]);
+        $datos = $request->validated();
 
-        $busqueda = trim($request->input('buscar', ''));
+        $busqueda = trim($datos['buscar'] ?? '');
         $cantidad = $request->attributes->get('por_pagina', 10);
         $nombreCookie = 'equipos_recientes_' . $request->user()->id;
+
         $ids = json_decode(
             (string) $request->cookie($nombreCookie, '[]'),
             true
@@ -90,22 +89,23 @@ class EquipoController extends Controller
     public function create()
     {
         $categorias = Categoria::orderBy('nombre')->get();
+
         return view('equipos.create', compact('categorias'));
     }
 
-    public function store(Request $request)
+    public function store(GuardarEquipoRequest $request)
     {
-        $datos = $request->validate([
-            'codigo' => 'required|string|max:50|unique:equipos,codigo',
-            'nombre' => 'required|string|max:100',
-            'categoria_id' => 'required|integer|exists:categorias,id,eliminado_en,NULL',
-            'estado' => 'required|in:habilitado,no_habilitado',
-        ], [
-            'codigo.unique' => 'Ya existe un equipo con ese código.',
-            'categoria_id.exists' => 'La categoría seleccionada no es válida.',
-        ]);
+        $datos = $request->validated();
 
-        Equipo::create($datos);
+        $equipo = new Equipo();
+
+        $equipo->codigo = $datos['codigo'];
+        $equipo->nombre = $datos['nombre'];
+        $equipo->categoria_id = $datos['categoria_id'];
+        $equipo->estado = $datos['estado'];
+
+        $equipo->save();
+
         return redirect()->route('equipos.index')
             ->with('success', 'Equipo registrado correctamente.');
     }
@@ -119,19 +119,19 @@ class EquipoController extends Controller
         return view('equipos.edit', compact('equipo', 'categorias'));
     }
 
-    public function update(Request $request, Equipo $equipo)
-    {
-        $datos = $request->validate([
-            'codigo' => 'required|string|max:50|unique:equipos,codigo,' . $equipo->id,
-            'nombre' => 'required|string|max:100',
-            'categoria_id' => 'required|integer|exists:categorias,id,eliminado_en,NULL',
-            'estado' => 'required|in:habilitado,no_habilitado',
-        ], [
-            'codigo.unique' => 'Ya existe un equipo con ese código.',
-            'categoria_id.exists' => 'La categoría seleccionada no es válida.',
-        ]);
+    public function update(
+        GuardarEquipoRequest $request,
+        Equipo $equipo
+    ) {
+        $datos = $request->validated();
 
-        $equipo->update($datos);
+        $equipo->codigo = $datos['codigo'];
+        $equipo->nombre = $datos['nombre'];
+        $equipo->categoria_id = $datos['categoria_id'];
+        $equipo->estado = $datos['estado'];
+
+        $equipo->save();
+
         return redirect()->route('equipos.index')
             ->with('success', 'Equipo actualizado correctamente.');
     }

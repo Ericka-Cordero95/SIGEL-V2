@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\ConsultarReporteEquiposRequest;
+use App\Http\Requests\ConsultarReporteReservasRequest;
 use Illuminate\Support\Facades\DB;
 
 class ReporteController extends Controller
@@ -16,18 +17,9 @@ class ReporteController extends Controller
         return $valor;
     }
 
-    private function consultarEquipos(Request $request)
+    private function consultarEquipos(ConsultarReporteEquiposRequest $request)
     {
-        $datos = $request->validate([
-            'fecha_inicio' => 'nullable|required_with:fecha_fin|date',
-            'fecha_fin' => 'nullable|required_with:fecha_inicio|date|after_or_equal:fecha_inicio',
-        ], [
-            'fecha_inicio.required_with' => 'Debe indicar la fecha de inicio.',
-            'fecha_inicio.date' => 'La fecha de inicio no es válida.',
-            'fecha_fin.required_with' => 'Debe indicar la fecha de fin.',
-            'fecha_fin.date' => 'La fecha de fin no es válida.',
-            'fecha_fin.after_or_equal' => 'La fecha de fin no puede ser anterior a la fecha de inicio.',
-        ]);
+        $datos = $request->validated();
 
         $consulta = DB::table('prestamos')
             ->join('prestamo_equipos', 'prestamos.id', '=', 'prestamo_equipos.prestamo_id')
@@ -65,7 +57,7 @@ class ReporteController extends Controller
             ->orderBy('equipos.id');
     }
 
-    public function equiposMasUsados(Request $request)
+    public function equiposMasUsados(ConsultarReporteEquiposRequest $request)
     {
         $equipos = $this->consultarEquipos($request)
             ->paginate(10)
@@ -74,7 +66,7 @@ class ReporteController extends Controller
         return view('reportes.equipos', compact('equipos'));
     }
 
-    public function exportarEquiposCsv(Request $request)
+    public function exportarEquiposCsv(ConsultarReporteEquiposRequest $request)
     {
         $consulta = $this->consultarEquipos($request);
 
@@ -106,21 +98,9 @@ class ReporteController extends Controller
 
     // SEGUNDO REPORTE: DISPOSITIVOS RESERVADOS POR USUARIO
 
-    private function consultarReservas(Request $request)
+    private function consultarReservas(ConsultarReporteReservasRequest $request)
     {
-        $datos = $request->validate([
-            'usuario_id' => 'nullable|integer|exists:users,id',
-            'fecha_inicio' => 'nullable|required_with:fecha_fin|date',
-            'fecha_fin' => 'nullable|required_with:fecha_inicio|date|after_or_equal:fecha_inicio',
-        ], [
-            'usuario_id.integer' => 'El usuario seleccionado no es válido.',
-            'usuario_id.exists' => 'El usuario seleccionado no existe.',
-            'fecha_inicio.required_with' => 'Debe indicar la fecha de inicio.',
-            'fecha_inicio.date' => 'La fecha de inicio no es válida.',
-            'fecha_fin.required_with' => 'Debe indicar la fecha de fin.',
-            'fecha_fin.date' => 'La fecha de fin no es válida.',
-            'fecha_fin.after_or_equal' => 'La fecha de fin no puede ser anterior a la fecha de inicio.',
-        ]);
+        $datos = $request->validated();
 
         $consulta = DB::table('prestamos')
             ->join('users', 'prestamos.usuario_id', '=', 'users.id')
@@ -164,7 +144,7 @@ class ReporteController extends Controller
             ->orderByDesc('prestamos.id');
     }
 
-    public function reservasPorUsuario(Request $request)
+    public function reservasPorUsuario(ConsultarReporteReservasRequest $request)
     {
         $reservas = $this->consultarReservas($request)
             ->paginate(10)
@@ -178,7 +158,7 @@ class ReporteController extends Controller
         return view('reportes.reservas', compact('reservas', 'usuarios'));
     }
 
-    public function exportarReservasCsv(Request $request)
+    public function exportarReservasCsv(ConsultarReporteReservasRequest $request)
     {
         $consulta = $this->consultarReservas($request);
 

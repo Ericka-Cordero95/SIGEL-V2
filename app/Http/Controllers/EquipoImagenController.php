@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\GuardarImagenEquipoRequest;
 use App\Models\Equipo;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -11,18 +11,11 @@ use Throwable;
 
 class EquipoImagenController extends Controller
 {
-    public function store(Request $request, Equipo $equipo)
-    {
-        $datos = $request->validate([
-            'imagenes' => 'required|array|min:1',
-            'imagenes.*' => 'required|image|mimes:jpg,jpeg,png,webp|extensions:jpg,jpeg,png,webp|max:2048',
-        ], [
-            'imagenes.required' => 'Debe seleccionar al menos una imagen.',
-            'imagenes.*.image' => 'El archivo debe ser una imagen válida.',
-            'imagenes.*.mimes' => 'Solo se permiten imágenes JPG, PNG y WEBP.',
-            'imagenes.*.extensions' => 'La extensión del archivo no está permitida.',
-            'imagenes.*.max' => 'Cada imagen debe pesar como máximo 2 MB.',
-        ]);
+    public function store(
+        GuardarImagenEquipoRequest $request,
+        Equipo $equipo
+    ) {
+        $datos = $request->validated();
 
         $rutas = [];
 

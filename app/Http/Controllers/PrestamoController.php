@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\GuardarPrestamoRequest;
 use App\Models\Equipo;
 use App\Models\Prestamo;
 use App\Models\User;
 use App\Services\GestionarPrestamos;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-
 
 class PrestamoController extends Controller
 {
@@ -55,35 +54,11 @@ class PrestamoController extends Controller
         ));
     }
 
-    public function store(Request $request)
+    public function store(GuardarPrestamoRequest $request)
     {
-        $puedeSeleccionarUsuario = in_array(
-            Auth::user()->rol,
-            ['administrador', 'operador'],
-            true
-        );
+        $datos = $request->validated();
 
-        $datos = $request->validate([
-            'usuario_id' => $puedeSeleccionarUsuario
-                ? 'required|integer|exists:users,id,deleted_at,NULL'                : 'prohibited',
-            'equipos' => 'required|array|min:1',
-            'equipos.*' => 'required|integer|distinct|exists:equipos,id,eliminado_en,NULL',
-            'fecha_inicio' => 'required|date|after_or_equal:today',
-            'fecha_fin_prevista' => 'required|date|after:fecha_inicio',
-        ], [
-            'usuario_id.required' => 'Debe seleccionar al destinatario del préstamo.',
-            'usuario_id.integer' => 'El usuario seleccionado no es válido.',
-            'usuario_id.exists' => 'El usuario seleccionado no existe o ha sido eliminado.',
-            'usuario_id.prohibited' => 'No puede solicitar préstamos para otro usuario.',
-            'equipos.required' => 'Debe seleccionar al menos un equipo.',
-            'equipos.min' => 'Debe seleccionar al menos un equipo.',
-            'equipos.*.exists' => 'Uno de los equipos seleccionados no está disponible.',
-            'equipos.*.distinct' => 'No puede seleccionar el mismo equipo dos veces.',
-            'fecha_inicio.after_or_equal' => 'La fecha de inicio no puede ser anterior a hoy.',
-            'fecha_fin_prevista.after' => 'La fecha de devolución debe ser posterior al inicio.',
-        ]);
-
-        $usuarioId = $puedeSeleccionarUsuario
+        $usuarioId = $request->puedeSeleccionarUsuario()
             ? (int) $datos['usuario_id']
             : Auth::id();
 

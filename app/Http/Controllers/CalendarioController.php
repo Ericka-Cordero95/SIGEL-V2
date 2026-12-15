@@ -2,19 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ConsultarCalendarioRequest;
 use App\Models\Equipo;
 use App\Models\Prestamo;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
 
 class CalendarioController extends Controller
 {
-    public function index(Request $request)
+    public function index(ConsultarCalendarioRequest $request)
     {
-        $datos = $request->validate([
-            'semana' => 'nullable|date_format:Y-m-d',
-            'equipo_id' => 'nullable|integer|exists:equipos,id,eliminado_en,NULL',
-        ]);
+        $datos = $request->validated();
 
         $inicio = Carbon::parse($datos['semana'] ?? today())
             ->startOfWeek(Carbon::MONDAY);
@@ -49,6 +46,7 @@ class CalendarioController extends Controller
             ->whereDate('fecha_fin_prevista', '>', $inicio->toDateString())
             ->with('equipos')
             ->get();
+
         $ocupacion = [];
 
         foreach ($equipos as $equipo) {

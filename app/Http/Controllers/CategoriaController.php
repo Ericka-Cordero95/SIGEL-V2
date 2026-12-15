@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BuscarCategoriaRequest;
+use App\Http\Requests\GuardarCategoriaRequest;
 use App\Models\Categoria;
-use Illuminate\Http\Request;
 
 class CategoriaController extends Controller
 {
-    public function index(Request $request)
+    public function index(BuscarCategoriaRequest $request)
     {
-        $busqueda = trim($request->input('buscar', ''));
+        $busqueda = trim($request->validated('buscar') ?? '');
 
         $cantidad = $request->attributes->get('por_pagina', 10);
 
@@ -36,17 +37,9 @@ class CategoriaController extends Controller
         return view('categorias.create');
     }
 
-    public function store(Request $request)
+    public function store(GuardarCategoriaRequest $request)
     {
-        $datos = $request->validate([
-            'nombre' => 'required|string|max:100|unique:categorias,nombre',
-            'dias_max_prestamo' => 'required|integer|min:1',
-        ], [
-            'nombre.unique' => 'Ya existe una categoría con ese nombre.',
-            'dias_max_prestamo.min' => 'Los días máximos deben ser al menos 1.',
-        ]);
-
-        Categoria::create($datos);
+        Categoria::create($request->validated());
 
         return redirect()->route('categorias.index')
             ->with('success', 'Categoría registrada correctamente.');
@@ -57,17 +50,11 @@ class CategoriaController extends Controller
         return view('categorias.edit', compact('categoria'));
     }
 
-    public function update(Request $request, Categoria $categoria)
-    {
-        $datos = $request->validate([
-            'nombre' => 'required|string|max:100|unique:categorias,nombre,' . $categoria->id,
-            'dias_max_prestamo' => 'required|integer|min:1',
-        ], [
-            'nombre.unique' => 'Ya existe una categoría con ese nombre.',
-            'dias_max_prestamo.min' => 'Los días máximos deben ser al menos 1.',
-        ]);
-
-        $categoria->update($datos);
+    public function update(
+        GuardarCategoriaRequest $request,
+        Categoria $categoria
+    ) {
+        $categoria->update($request->validated());
 
         return redirect()->route('categorias.index')
             ->with('success', 'Categoría actualizada correctamente.');
