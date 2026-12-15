@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registrar usuario - SIGEL</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
+
 <body class="container mt-4">
 
-    <h2>Registrar usuario</h2>
+    <h2 class="mb-4">Registrar usuario</h2>
 
     <form action="{{ route('usuarios.store') }}" method="POST">
         @csrf
@@ -48,6 +51,7 @@
             <label for="password_confirmation" class="form-label">
                 Confirmar contraseña
             </label>
+
             <input type="password" id="password_confirmation"
                    name="password_confirmation"
                    class="form-control" minlength="8" required>
@@ -57,6 +61,7 @@
             <label for="rol" class="form-label">Rol</label>
 
             <select id="rol" name="rol" class="form-select" required>
+
                 <option value="">Seleccione un rol</option>
 
                 <option value="administrador"
@@ -73,6 +78,7 @@
                     {{ old('rol') === 'profesor' ? 'selected' : '' }}>
                     Profesor
                 </option>
+
             </select>
 
             @error('rol')
@@ -80,15 +86,21 @@
             @enderror
         </div>
 
-        <button type="submit" class="btn btn-primary">
-            Guardar
-        </button>
+        <div class="d-flex gap-2 mb-4">
 
-        <a href="{{ route('usuarios.index') }}"
-           class="btn btn-secondary">
-            Cancelar
-        </a>
+            <button type="submit" class="btn btn-primary">
+                Guardar
+            </button>
+
+            <a href="{{ route('usuarios.index') }}"
+               class="btn btn-outline-secondary">
+                ← Volver
+            </a>
+
+        </div>
+
     </form>
 
 </body>
+
 </html>
