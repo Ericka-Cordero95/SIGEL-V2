@@ -274,19 +274,19 @@ class AutenticacionTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_login_requiere_correo_y_contrasena(): void
-    {
-        $this->from(route('login'))
-            ->post(route('login.store'), [
-                'email' => '',
-                'password' => '',
-            ])
-            ->assertRedirect(route('login'))
-            ->assertSessionHasErrors([
-                'email',
-                'password',
-            ]);
+  public function test_login_requiere_correo_y_contrasena(): void
+{
+    $this->from(route('login'))
+        ->post(route('login.store'), [
+            'email' => '',
+            'password' => '',
+        ])
+        ->assertRedirect(route('login'))
+        ->assertSessionHasErrors([
+            'email' => 'El correo electrónico es obligatorio.',
+            'password' => 'La contraseña es obligatoria.',
+        ]);
 
-        $this->assertGuest();
-    }
+    $this->assertGuest();
+}
 }

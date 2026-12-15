@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\IniciarSesionRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -13,12 +14,9 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function iniciarSesion(Request $request)
+    public function iniciarSesion(IniciarSesionRequest $request)
     {
-        $datos = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-        ]);
+        $datos = $request->validated();
 
         $clave = strtolower($datos['email']) . '|' . $request->ip();
 
@@ -31,6 +29,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($datos, $request->boolean('remember'))) {
             RateLimiter::clear($clave);
+
             $request->session()->regenerate();
 
             return redirect()->intended(route('inicio'));
@@ -53,4 +52,3 @@ class AuthController extends Controller
         return redirect()->route('login');
     }
 }
-    
